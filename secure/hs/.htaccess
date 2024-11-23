@@ -1,5 +1,5 @@
 #Protect Directory
 AuthName "Dialog prompt"
 AuthType Basic
-AuthUserFile /home/user/Documents/GitHub/envleaf.com/secure/hs/.htpasswd
+AuthUserFile /secure/hs/.htpasswd
 Require valid-user
