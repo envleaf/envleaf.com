@@ -1,5 +1,4 @@
-#Protect Directory
-AuthName "Dialog prompt"
 AuthType Basic
-AuthUserFile /secure/hs/.htpasswd
-Require valid-user
+AuthName "Please sign in."
+AuthUserFile /home/user/envleaf/Documents/GitHub/envleaf.com/.htpasswd
+require user crhs
