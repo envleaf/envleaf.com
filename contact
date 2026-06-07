@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+  <head>
+    <script src="https://keepandroidopen.org/banner.js"></script>
+    <meta charset="utf-8">
+    <title>contact me</title>
+    <meta name="author" content="contact me">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  </head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+</style>
+  <body>
+    <link rel="stylesheet" href="style.css">
+<div class="container">
+<h1 style="text-align: center">
+  contact me
+</h1>
+    <p style="text-align: center">i have a lot of different messaging services. i may not check these very often, but you are free to use them instead</p>
+      <hr class="section-line">
+  <a href="https://discord.com/users/939336466016903188" class="bn11">
+        Discord
+      </a>
+      <a href="https://stoat.chat/qr?v2Zmb3JtYXRqcnFyJHVzZXIkMGZhdmF0YXJ4KldTb3lfeGFRWFpCSHVMdzg0eTl0ZTI1SXYzWkhiYlpiZEctNU14eVRCQ2tkaXNwbGF5TmFtZXgaMDFKRFpSREQxWVo4NEhBOEVTVDJFNUdWWFRodXNlcm5hbWVnZW52bGVhZm1kaXNjcmltaW5hdG9yZDA5NjZiaWR4GjAxSjFUUEZBNUtaOTVXRVhTVDJDU0c3Q0Uw/w==" class="bn11">
+        Stoat
+      </a>
+      <a href="https://matrix.to/#/@envleaf:unredacted.org" class="bn11">
+          Matrix
+        </a>
+       <a href="https://signal.me/#eu/oynpi6YcWGibFUVhTIfI_J7pOE1mNdovNbnKNagzZLkitFbqoNRHcpghkJtVvlEG" class="bn11">
+          Signal
+       </a>
+      <a href="mailto:p@envleaf.com" "class=bn11">
+        E-Mail (use pgp!)
+      </a>
+      <a href="xmpp:envleaf@conversations.im" "class=bn11">
+        XMPP (use OMEMO!)
+      </a>
