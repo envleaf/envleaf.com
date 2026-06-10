@@ -292,7 +292,7 @@
             <span id="vol-bar">[|||||.....]</span>
         </div>
 
-        <p id="ascii-visualizer"></p>
+        <p id="ascii-visualizer" class="focus-hide"></p>
         <p style="font-size: 0.7em; color: var(--prompt-color); margin-top: -0.5em;" id="playlist-status-text" class="focus-hide"></p>
     </div>
 
@@ -300,6 +300,7 @@
         <a href="#" id="music-info" class="menu-toggle" data-target="info-box">[info +]</a>
         <a href="#" id="music-index" class="menu-toggle" data-target="index-box">[index +]</a>
         <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box">[playlist +]</a>
+        <a href="#" id="music-search" class="menu-toggle" data-target="search-box">[search +]</a>
         <a href="#" id="music-lyrics" class="menu-toggle" data-target="lyrics-box">[lyrics +]</a>
         <a href="#" id="music-eq" class="menu-toggle" data-target="eq-box">[eq +]</a>
         <a href="#" id="music-fx" class="menu-toggle" data-target="fx-box">[fx +]</a>
@@ -321,6 +322,7 @@
 |  space : play/pause                   |
 |  arrows: skip back/forward            |
 |  r     : random track                 |
+|  g     : open track goto              |
 |  -, =  : volume down/up               |
 |                                       |
 |local mode:                            |
@@ -341,6 +343,12 @@
         <a href="#" id="playlist-clear" style="margin-left: 10px;">[clear]</a>
     </p>
     <pre id="custom-index-box" style="margin-top: 1em; margin-bottom: 0;"></pre>
+</div>
+
+<div id="search-box" class="menu-box scrollable focus-hide">
+<pre style="margin: 0;">+-- track search -----------------------+</pre>
+    <input type="text" id="search-input" placeholder="search active queue..." spellcheck="false" autocomplete="off" style="margin-top:0.5em;">
+    <div id="search-results" style="margin-top: 0.5em; margin-bottom: 0; line-height: 1.8;"></div>
 </div>
 
 <div id="lyrics-box" class="menu-box scrollable focus-hide">
@@ -435,7 +443,7 @@
             while ((node = walker.nextNode())) {
                 let parentTag = node.parentElement ? node.parentElement.tagName : '';
                 if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(parentTag)) continue;
-                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text')) continue;
+                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #search-results, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text')) continue;
                 
                 if (node.nodeValue.trim() !== "") originalTextNodes.set(node, node.nodeValue);
             }
@@ -448,6 +456,7 @@
             });
             renderGlobalIndex();
             renderCustomPlaylistIndex();
+            if(document.getElementById('search-input').value) executeSearch();
             updateFxUI();
             updateEqUI();
             loadTrack(currentCustomIndex);
@@ -657,6 +666,9 @@
         const volBar = document.getElementById('vol-bar');
         const visualizer = document.getElementById('ascii-visualizer');
         const statusText = document.getElementById('playlist-status-text');
+        
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
         const lyricsContent = document.getElementById('lyrics-content');
         const indexBox = document.getElementById('index-box');
         const customIndexBox = document.getElementById('custom-index-box');
@@ -748,6 +760,49 @@
                 updateEqUI();
             });
         });
+
+        // --- Search Logic ---
+        function executeSearch() {
+            let query = searchInput.value.toLowerCase().trim();
+            if (!query) {
+                searchResults.innerHTML = '';
+                return;
+            }
+            let html = '';
+            let count = 0;
+            activePlaylistIndices.forEach((globalIdx, localIdx) => {
+                let track = activePlaylist[globalIdx];
+                if (track.title.toLowerCase().includes(query)) {
+                    let num = String(localIdx + 1).padStart(2, '0');
+                    let titleLower = track.title.toLowerCase();
+                    let matchStart = titleLower.indexOf(query);
+                    let matchEnd = matchStart + query.length;
+                    
+                    let beforeMatch = track.title.substring(0, matchStart);
+                    let matchText = track.title.substring(matchStart, matchEnd);
+                    let afterMatch = track.title.substring(matchEnd);
+                    
+                    let highlightedTitle = `${uwuText(beforeMatch)}<span style="background-color: var(--text-color); color: var(--bg-color);">${uwuText(matchText)}</span>${uwuText(afterMatch)}`;
+                    html += `<a href="#" class="search-result-link" data-idx="${localIdx}" style="display: block; text-decoration: none;">| ${num}. ${highlightedTitle}</a>`;
+                    count++;
+                }
+            });
+            if (count === 0) {
+                html = `<span style="color: var(--prompt-color);">${uwuText("no matches found.")}</span>`;
+            }
+            searchResults.innerHTML = html;
+
+            document.querySelectorAll('.search-result-link').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    let idx = parseInt(link.getAttribute('data-idx'), 10);
+                    currentCustomIndex = idx;
+                    loadTrack(currentCustomIndex);
+                    playAudio();
+                });
+            });
+        }
+        searchInput.addEventListener('input', executeSearch);
 
         // --- Synced Lyrics Parser ---
         let currentParsedLyrics = [];
@@ -932,9 +987,7 @@
 
             audio.play().then(() => {
                 toggleBtn.innerText = uwuText('[pause]');
-                if (!document.body.classList.contains('focus-mode')) {
-                    visualizer.style.display = 'block';
-                }
+                visualizer.style.display = 'inline-block';
                 clearInterval(vizInterval);
                 animateVisualizer(); 
                 vizInterval = setInterval(animateVisualizer, 120);
@@ -1067,6 +1120,7 @@
             syncStateToPointers();
             renderGlobalIndex();
             renderCustomPlaylistIndex();
+            if(searchInput.value) executeSearch();
             loadTrack(currentCustomIndex);
         });
 
@@ -1093,6 +1147,7 @@
                 syncStateToPointers();
                 renderGlobalIndex();
                 renderCustomPlaylistIndex();
+                if(searchInput.value) executeSearch();
 
                 if (wasEmpty) {
                     currentCustomIndex = 0;
@@ -1141,6 +1196,7 @@
             if (toggleBtn.innerText.includes('pause')) playAudio();
             saveState();
             renderCustomPlaylistIndex();
+            if(searchInput.value) executeSearch();
             return true;
         }
 
@@ -1224,6 +1280,7 @@
             loadTrack(currentCustomIndex);
             saveState();
             renderCustomPlaylistIndex();
+            if(searchInput.value) executeSearch();
             if (toggleBtn.innerText.includes('pause')) playAudio();
         });
 
@@ -1341,6 +1398,11 @@
                 case 'KeyR':
                     e.preventDefault();
                     playRandomTrack();
+                    break;
+                case 'KeyG':
+                    e.preventDefault();
+                    if (isScpMode) break;
+                    gotoBtn.click();
                     break;
                 case 'Minus':
                 case 'NumpadSubtract':
