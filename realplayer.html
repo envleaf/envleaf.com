@@ -168,7 +168,16 @@
 
 <pre id="info-box">
 +---------------------------------------+
-| if you would like to have your own    |
+|this is a simple audio player based on | 
+|numerical tracks. you can check the    |
+|[index] to see all track name and      |
+|numbers, and use [goto] to play that   |
+|track. Note that many tracks are simply|
+|audio files that have been submitted to|
+|me, and as such should not be          |
+|representative of myself.              |
+|                                       |
+|if you would like to have your own     |
 | music added to this player, send me   |
 | an email with the file (.flac         |
 | preferred) and the artist/title.      |
@@ -239,7 +248,7 @@
         let vizInterval;
 
         // --- Generate ASCII Index Box Dynamically ---
-        let indexStr = "+-- playlist index ---------------------+\n";
+        let indexStr = "+-- global index -----------------------+\n";
         playlist.forEach((track, i) => {
             let num = String(i + 1).padStart(2, '0');
             let line = `| ${num}. ${track.title}`;
