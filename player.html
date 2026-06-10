@@ -22,8 +22,13 @@
             --prompt-color: #888888;
         }
 
-        body {
+        html {
             background-color: var(--bg-color);
+            min-height: 100vh;
+        }
+
+        body {
+            background-color: transparent;
             color: var(--text-color);
             font-family: 'Source Code Pro', monospace;
             line-height: 1.6;
@@ -51,9 +56,61 @@
             100% { opacity: 0.1; }
         }
 
+        /* --- Trippy ASCII Background --- */
+        #ascii-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            color: var(--prompt-color);
+            opacity: 0.15;
+            font-size: 14px;
+            line-height: 14px;
+            overflow: hidden;
+            user-select: none;
+            white-space: pre;
+            pointer-events: none;
+        }
+
+        /* --- Visual FX Modes --- */
+        @keyframes rgbCycle {
+            0%   { color: #ff5555; border-color: #ff5555; text-shadow: 0 0 5px #ff555555; }
+            20%  { color: #ffff55; border-color: #ffff55; text-shadow: 0 0 5px #ffff5555; }
+            40%  { color: #55ff55; border-color: #55ff55; text-shadow: 0 0 5px #55ff5555; }
+            60%  { color: #55ffff; border-color: #55ffff; text-shadow: 0 0 5px #55ffff55; }
+            80%  { color: #aa55ff; border-color: #aa55ff; text-shadow: 0 0 5px #aa55ff55; }
+            100% { color: #ff5555; border-color: #ff5555; text-shadow: 0 0 5px #ff555555; }
+        }
+        body.rgb-mode * {
+            animation: rgbCycle 4s linear infinite !important;
+        }
+        body.rgb-mode .star {
+            background-color: currentColor !important;
+        }
+
+        html.invert-mode {
+            filter: invert(1);
+        }
+
+        body.crt-mode::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
         .player-container {
             width: 100%;
-            max-width: 400px;
+            max-width: 440px;
             position: relative;
             z-index: 1;
         }
@@ -61,7 +118,7 @@
         p { margin-bottom: 1.5em; }
 
         a {
-            color: #ffffff;
+            color: var(--text-color);
             text-decoration: underline;
             text-decoration-style: dashed;
             text-underline-offset: 4px;
@@ -78,6 +135,7 @@
         #ascii-progress-container {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
             font-size: 0.8em;
             color: var(--prompt-color);
@@ -85,7 +143,7 @@
             user-select: none;
         }
 
-        #ascii-bar {
+        #ascii-bar, #vol-bar {
             cursor: pointer;
             color: var(--text-color);
             letter-spacing: 1px;
@@ -151,6 +209,7 @@
 </head>
 <body>
 
+<div id="ascii-bg"></div>
 <div id="star-container"></div>
 
 <div class="player-container">
@@ -176,6 +235,8 @@
             <span id="time-current">0:00</span>
             <span id="ascii-bar">[--------------------]</span>
             <span id="time-total">0:00</span>
+            <span style="margin-left: 5px;">vol:</span>
+            <span id="vol-bar">[|||||.....]</span>
         </div>
 
         <p id="ascii-visualizer">▃▅██▆▄▂</p>
@@ -186,6 +247,8 @@
         <a href="#" id="music-info" class="menu-toggle" data-target="info-box">[info +]</a>
         <a href="#" id="music-index" class="menu-toggle" data-target="index-box">[index +]</a>
         <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box">[playlist +]</a>
+        <a href="#" id="music-lyrics" class="menu-toggle" data-target="lyrics-box">[lyrics +]</a>
+        <a href="#" id="music-fx" class="menu-toggle" data-target="fx-box">[fx +]</a>
     </p>
 
 <pre id="info-box" class="menu-box focus-hide">
@@ -199,15 +262,16 @@
 |me, and as such should not be          |
 |representative of myself.              |
 |                                       |
-|shortcuts: space(play/pause),          |
-|arrows(skip), r(random)                |
+|shortcuts:                             |
+|  space : play/pause                   |
+|  arrows: skip back/forward            |
+|  r     : random track                 |
+|  -, =  : volume down/up               |
 |                                       |
 |if you would like to have your own     |
 | music added to this player, send me   |
 | an email with the file (.flac         |
 | preferred) and the artist/title.      |
-| don't send anything you wouldn't want |
-| your mom listening to with you.       |
 +---------------------------------------+</pre>
 
 <pre id="index-box" class="menu-box scrollable focus-hide"></pre>
@@ -222,6 +286,23 @@
         <a href="#" id="playlist-clear" style="margin-left: 10px;">[clear]</a>
     </p>
     <pre id="custom-index-box" style="margin-top: 1em; margin-bottom: 0;"></pre>
+</div>
+
+<div id="lyrics-box" class="menu-box scrollable focus-hide">
+<pre style="margin: 0;" id="lyrics-content">waiting for track...</pre>
+</div>
+
+<div id="fx-box" class="menu-box focus-hide">
+<pre style="margin: 0;">
++-- visual effects ---------------------+</pre>
+    <p style="margin-top: 0.5em; margin-bottom: 0; line-height: 2;">
+        <a href="#" class="fx-toggle" data-fx="rgb" style="text-decoration: none;">[ ] rgb hue shift</a><br>
+        <a href="#" class="fx-toggle" data-fx="crt" style="text-decoration: none;">[ ] crt scanlines</a><br>
+        <a href="#" class="fx-toggle" data-fx="invert" style="text-decoration: none;">[ ] invert colors</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-plasma" style="text-decoration: none;">[x] plasma bg</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-static" style="text-decoration: none;">[ ] static bg</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-none" style="text-decoration: none;">[ ] no bg</a>
+    </p>
 </div>
 
     <hr class="section-line focus-hide">
@@ -255,6 +336,86 @@
             starContainer.appendChild(star);
         }
 
+        // --- Visual FX State Manager ---
+        const asciiBg = document.getElementById('ascii-bg');
+        const fxState = {
+            rgb: false,
+            crt: false,
+            invert: false,
+            bg: 'plasma' 
+        };
+
+        function updateFxUI() {
+            document.querySelector('[data-fx="rgb"]').innerText = fxState.rgb ? '[x] rgb hue shift' : '[ ] rgb hue shift';
+            document.querySelector('[data-fx="crt"]').innerText = fxState.crt ? '[x] crt scanlines' : '[ ] crt scanlines';
+            document.querySelector('[data-fx="invert"]').innerText = fxState.invert ? '[x] invert colors' : '[ ] invert colors';
+            
+            document.querySelector('[data-fx="bg-plasma"]').innerText = fxState.bg === 'plasma' ? '[x] plasma bg' : '[ ] plasma bg';
+            document.querySelector('[data-fx="bg-static"]').innerText = fxState.bg === 'static' ? '[x] static bg' : '[ ] static bg';
+            document.querySelector('[data-fx="bg-none"]').innerText = fxState.bg === 'none' ? '[x] no bg' : '[ ] no bg';
+
+            document.body.classList.toggle('rgb-mode', fxState.rgb);
+            document.body.classList.toggle('crt-mode', fxState.crt);
+            document.documentElement.classList.toggle('invert-mode', fxState.invert);
+
+            if(fxState.bg === 'none') asciiBg.innerText = '';
+        }
+
+        document.querySelectorAll('.fx-toggle').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                let fx = btn.getAttribute('data-fx');
+                if (fx === 'rgb') fxState.rgb = !fxState.rgb;
+                if (fx === 'crt') fxState.crt = !fxState.crt;
+                if (fx === 'invert') fxState.invert = !fxState.invert;
+                if (fx.startsWith('bg-')) fxState.bg = fx.replace('bg-', '');
+                
+                localStorage.setItem('env_fx', JSON.stringify(fxState));
+                updateFxUI();
+            });
+        });
+
+        // --- Background Animations ---
+        const plasmaChars = " .,-~:;=!*#$@";
+        const staticChars = " ░▒▓█";
+        let bgTime = 0;
+        
+        function drawPlasma() {
+            // Dividing by 7 ensures we always generate enough columns to cover the right edge
+            let cols = Math.ceil(window.innerWidth / 7) + 2; 
+            let rows = Math.ceil(window.innerHeight / 14);
+            let str = "";
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    let cx = x * 0.1;
+                    let cy = y * 0.2;
+                    let v = Math.sin(cx + bgTime) + Math.sin(cy + bgTime) + Math.sin(cx + cy + bgTime);
+                    let idx = Math.floor(((v + 3) / 6) * plasmaChars.length);
+                    idx = Math.max(0, Math.min(plasmaChars.length - 1, idx));
+                    str += plasmaChars[idx];
+                }
+                str += "\n";
+            }
+            asciiBg.innerText = str;
+            bgTime += 0.05;
+        }
+
+        function drawStatic() {
+            let cols = Math.ceil(window.innerWidth / 7) + 2;
+            let rows = Math.ceil(window.innerHeight / 14);
+            let str = "";
+            for(let i = 0; i < rows * cols; i++) {
+                str += staticChars[Math.floor(Math.random() * staticChars.length)];
+                if((i + 1) % cols === 0) str += "\n";
+            }
+            asciiBg.innerText = str;
+        }
+
+        setInterval(() => {
+            if (fxState.bg === 'plasma') drawPlasma();
+            else if (fxState.bg === 'static') drawStatic();
+        }, 65);
+
         // --- Core Data ---
         const rawPlaylist = typeof sharedPlaylist !== 'undefined' ? sharedPlaylist : Playlist; 
         const globalPlaylist = rawPlaylist.map(item => {
@@ -280,24 +441,20 @@
         const randBtn = document.getElementById('music-rand'); 
         const gotoBtn = document.getElementById('music-goto');
         const focusBtn = document.getElementById('music-focus');
-        
-        // Local File Elements
         const localBtn = document.getElementById('music-local');
         const localInput = document.getElementById('local-file-input');
 
-        const infoBtn = document.getElementById('music-info');
-        const indexBtn = document.getElementById('music-index');
-        const infoBox = document.getElementById('info-box');
-        const indexBox = document.getElementById('index-box');
         const trackTitleDisplay = document.getElementById('track-title');
-        
         const timeCurrent = document.getElementById('time-current');
         const timeTotal = document.getElementById('time-total');
         const asciiBar = document.getElementById('ascii-bar');
+        const volBar = document.getElementById('vol-bar');
         const visualizer = document.getElementById('ascii-visualizer');
         const statusText = document.getElementById('playlist-status-text');
+        const lyricsContent = document.getElementById('lyrics-content');
         
         const barLength = 20; 
+        const volLength = 10;
         const fillChar = '█';
         const emptyChar = '-';
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
@@ -312,6 +469,37 @@
             visualizer.innerText = vizText;
         }
 
+        // --- Volume Logic ---
+        function setVolume(val) {
+            audio.volume = Math.max(0, Math.min(1, val));
+            let fillCount = Math.round(audio.volume * volLength);
+            volBar.innerText = '[' + '|'.repeat(fillCount) + '.'.repeat(volLength - fillCount) + ']';
+            localStorage.setItem('env_vol', audio.volume);
+        }
+
+        // --- Lyrics API Logic ---
+        async function fetchLyrics(trackName) {
+            lyricsContent.innerText = `fetching lyrics for:\n${trackName}\n...`;
+            try {
+                let query = encodeURIComponent(trackName);
+                let response = await fetch(`https://lrclib.net/api/search?q=${query}`);
+                let data = await response.json();
+                
+                if (data && data.length > 0) {
+                    let lyrics = data[0].syncedLyrics || data[0].plainLyrics;
+                    if (lyrics) {
+                        lyricsContent.innerText = `+-- lyrics found --------------+\n\n${lyrics}\n\n+------------------------------+`;
+                    } else {
+                        lyricsContent.innerText = "song found in database, but no lyrics attached.";
+                    }
+                } else {
+                    lyricsContent.innerText = "no lyrics found in external database.\n(custom/indie tracks often return empty)";
+                }
+            } catch (err) {
+                lyricsContent.innerText = "error connecting to lyrics database.";
+            }
+        }
+
         // --- Memory (Local Storage) ---
         function saveState() {
             localStorage.setItem('env_track', currentCustomIndex);
@@ -324,6 +512,13 @@
             const savedList = localStorage.getItem('env_custom_list');
             const savedTrack = localStorage.getItem('env_track');
             const savedTime = localStorage.getItem('env_time');
+            const savedVol = localStorage.getItem('env_vol');
+            const savedFx = localStorage.getItem('env_fx');
+
+            if (savedFx) {
+                Object.assign(fxState, JSON.parse(savedFx));
+            }
+            updateFxUI();
 
             if (savedCustomMode === 'true' && savedList) {
                 isCustomMode = true;
@@ -338,6 +533,8 @@
                 currentCustomIndex = Math.floor(Math.random() * activePlaylistIndices.length);
             }
 
+            setVolume(savedVol !== null ? parseFloat(savedVol) : 0.5);
+            
             loadTrack(currentCustomIndex);
 
             if (savedTime !== null) {
@@ -371,14 +568,17 @@
             let globalIndex = activePlaylistIndices[relativeIndex];
             audio.src = globalPlaylist[globalIndex].src;
             
+            let cleanTitle = globalPlaylist[globalIndex].title;
             let trackNumDisplay = relativeIndex + 1;
             let totalDisplay = activePlaylistIndices.length;
-            trackTitleDisplay.innerHTML = `${globalPlaylist[globalIndex].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${trackNumDisplay}/${totalDisplay}]</span>`;
+            trackTitleDisplay.innerHTML = `${cleanTitle} <span style="color: var(--prompt-color); font-size: 0.9em;">[${trackNumDisplay}/${totalDisplay}]</span>`;
             
             updateAsciiBar(0);
             timeCurrent.innerText = "0:00";
             timeTotal.innerText = "0:00";
             saveState();
+
+            fetchLyrics(cleanTitle);
         }
 
         function playAudio() {
@@ -464,7 +664,6 @@
             return true;
         }
 
-        // --- Render the Dynamic Custom ASCII List ---
         function renderCustomPlaylistIndex() {
             let headerTitle = isCustomMode ? "custom playlist" : "global playlist";
             let str = `+-- ${headerTitle} `.padEnd(40, "-") + "+\n";
@@ -526,7 +725,9 @@
                 timeTotal.innerText = "0:00";
                 
                 playAudio();
-                localInput.value = ''; // Reset so the same file can be clicked again
+                localInput.value = ''; 
+                
+                fetchLyrics(cleanName);
             }
         });
 
@@ -538,16 +739,18 @@
             
             if (body.classList.contains('focus-mode')) {
                 focusBtn.innerText = '[unfocus]';
-                // Force close any open menus to keep it clean
                 document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
                 document.getElementById('music-info').innerText = '[info +]';
                 document.getElementById('music-index').innerText = '[index +]';
                 document.getElementById('music-playlist').innerText = '[playlist +]';
+                document.getElementById('music-lyrics').innerText = '[lyrics +]';
+                document.getElementById('music-fx').innerText = '[fx +]';
             } else {
                 focusBtn.innerText = '[focus]';
             }
         });
 
+        // Progress Bar Click
         asciiBar.addEventListener('click', e => {
             if (audio.duration) {
                 const rect = asciiBar.getBoundingClientRect();
@@ -555,6 +758,14 @@
                 let percent = Math.max(0, Math.min(1, clickX / rect.width));
                 audio.currentTime = percent * audio.duration;
             }
+        });
+
+        // Volume Bar Click
+        volBar.addEventListener('click', e => {
+            const rect = volBar.getBoundingClientRect();
+            let clickX = e.clientX - rect.left - 8; 
+            let percent = Math.max(0, Math.min(1, clickX / (rect.width - 16)));
+            setVolume(percent);
         });
 
         // --- Playlist UI Interactions ---
@@ -591,6 +802,8 @@
                 document.getElementById('music-info').innerText = '[info +]';
                 document.getElementById('music-index').innerText = '[index +]';
                 document.getElementById('music-playlist').innerText = '[playlist +]';
+                document.getElementById('music-lyrics').innerText = '[lyrics +]';
+                document.getElementById('music-fx').innerText = '[fx +]';
 
                 if (!isClosing) {
                     targetBox.style.display = 'block';
@@ -621,8 +834,24 @@
         audio.addEventListener('ended', nextTrack);
 
         // --- Keyboard Shortcuts ---
+        let secretBuffer = "";
         document.addEventListener('keydown', e => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            // Allow normal browser shortcuts (like Shift+R for refresh)
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+
+            // Secret RGB check
+            if (e.key && e.key.length === 1) {
+                secretBuffer += e.key.toLowerCase();
+                if (secretBuffer.length > 3) secretBuffer = secretBuffer.slice(-3);
+                if (secretBuffer === "rgb") {
+                    fxState.rgb = !fxState.rgb;
+                    localStorage.setItem('env_fx', JSON.stringify(fxState));
+                    updateFxUI();
+                    secretBuffer = ""; 
+                }
+            }
 
             switch(e.code) {
                 case 'Space':
@@ -640,6 +869,16 @@
                 case 'KeyR':
                     e.preventDefault();
                     playRandomTrack();
+                    break;
+                case 'Minus':
+                case 'NumpadSubtract':
+                    e.preventDefault();
+                    setVolume(audio.volume - 0.1);
+                    break;
+                case 'Equal': 
+                case 'NumpadAdd':
+                    e.preventDefault();
+                    setVolume(audio.volume + 0.1);
                     break;
             }
         });
