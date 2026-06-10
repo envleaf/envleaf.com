@@ -22,6 +22,16 @@
             --prompt-color: #888888;
         }
 
+        /* FX Themes */
+        html.theme-amber { --text-color: #ffb000; --prompt-color: #aa7700; }
+        html.theme-green { --text-color: #55ff55; --prompt-color: #22aa22; }
+        html.theme-cyan { --text-color: #55ffff; --prompt-color: #00aaaa; }
+        html.theme-kawaii { 
+            --bg-color: #1a0a13 !important; 
+            --text-color: #ff99cc !important; 
+            --prompt-color: #ff4da6 !important; 
+        }
+
         html {
             background-color: var(--bg-color);
             min-height: 100vh;
@@ -40,14 +50,20 @@
             justify-content: center;
             align-items: center;
             min-height: 80vh;
+            transition: color 0.3s ease;
         }
 
         .star {
             position: fixed;
-            background-color: #ffffff;
+            background-color: var(--text-color);
             border-radius: 50%;
             z-index: -1;
             animation: twinkle linear infinite;
+        }
+
+        html.theme-kawaii .star {
+            background-color: #ffb3d9 !important;
+            box-shadow: 0 0 5px #ffb3d9;
         }
 
         @keyframes twinkle {
@@ -56,7 +72,6 @@
             100% { opacity: 0.1; }
         }
 
-        /* --- Trippy ASCII Background --- */
         #ascii-bg {
             position: fixed;
             top: 0;
@@ -74,7 +89,7 @@
             pointer-events: none;
         }
 
-        /* --- Visual FX Modes --- */
+        /* --- FX Modes --- */
         @keyframes rgbCycle {
             0%   { color: #ff5555; border-color: #ff5555; text-shadow: 0 0 5px #ff555555; }
             20%  { color: #ffff55; border-color: #ffff55; text-shadow: 0 0 5px #ffff5555; }
@@ -83,29 +98,48 @@
             80%  { color: #aa55ff; border-color: #aa55ff; text-shadow: 0 0 5px #aa55ff55; }
             100% { color: #ff5555; border-color: #ff5555; text-shadow: 0 0 5px #ff555555; }
         }
-        body.rgb-mode * {
-            animation: rgbCycle 4s linear infinite !important;
-        }
-        body.rgb-mode .star {
-            background-color: currentColor !important;
-        }
-
-        html.invert-mode {
-            filter: invert(1);
-        }
+        body.rgb-mode * { animation: rgbCycle 4s linear infinite !important; }
+        body.rgb-mode .star { background-color: currentColor !important; }
+        html.invert-mode { filter: invert(1); }
 
         body.crt-mode::after {
             content: " ";
             display: block;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            top: 0; left: 0; width: 100vw; height: 100vh;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
             background-size: 100% 3px, 3px 100%;
             z-index: 9999;
             pointer-events: none;
+        }
+
+        /* --- Easter Eggs --- */
+        @keyframes rmrfDrop {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(15deg); opacity: 0; }
+        }
+        body.rmrf-mode .player-container {
+            animation: rmrfDrop 2s forwards;
+            pointer-events: none;
+        }
+
+        body.sway-mode {
+            align-items: flex-start;
+            padding-top: 5vh;
+        }
+        body.sway-mode .player-container {
+            max-width: 90vw;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        body.sway-mode .menu-box {
+            display: block !important;
+            flex: 1;
+            min-width: 300px;
+            border: 1px dashed var(--prompt-color);
+            padding: 15px;
+            background: rgba(0,0,0,0.5);
         }
 
         .player-container {
@@ -124,11 +158,7 @@
             text-underline-offset: 4px;
             transition: all 0.2s ease;
         }
-
-        a:hover {
-            color: #ffffff;
-            text-decoration-style: solid;
-        }
+        a:hover { text-decoration-style: solid; }
 
         .music-controls a { margin-right: 10px; }
 
@@ -171,9 +201,7 @@
             overflow-y: auto;
             overflow-x: hidden;
         }
-        .menu-box::-webkit-scrollbar {
-            width: 6px;
-        }
+        .menu-box::-webkit-scrollbar { width: 6px; }
         .menu-box::-webkit-scrollbar-thumb {
             background: var(--prompt-color);
             border-radius: 4px;
@@ -201,10 +229,7 @@
             width: 100%;
         }
 
-        /* --- Focus Mode Styles --- */
-        body.focus-mode .focus-hide {
-            display: none !important;
-        }
+        body.focus-mode .focus-hide { display: none !important; }
     </style>
 </head>
 <body>
@@ -213,8 +238,6 @@
 <div id="star-container"></div>
 
 <div class="player-container">
-    <p class="focus-hide"><strong>exec ./envshare.sh</strong></p>
-    
     <audio id="bg-audio"></audio>
     
     <div id="music-ui">
@@ -248,7 +271,9 @@
         <a href="#" id="music-index" class="menu-toggle" data-target="index-box">[index +]</a>
         <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box">[playlist +]</a>
         <a href="#" id="music-lyrics" class="menu-toggle" data-target="lyrics-box">[lyrics +]</a>
+        <a href="#" id="music-eq" class="menu-toggle" data-target="eq-box">[eq +]</a>
         <a href="#" id="music-fx" class="menu-toggle" data-target="fx-box">[fx +]</a>
+        <a href="#" id="music-add-local" style="display: none; color: var(--text-color);">[add files]</a>
     </p>
 
 <pre id="info-box" class="menu-box focus-hide">
@@ -268,10 +293,10 @@
 |  r     : random track                 |
 |  -, =  : volume down/up               |
 |                                       |
-|if you would like to have your own     |
-| music added to this player, send me   |
-| an email with the file (.flac         |
-| preferred) and the artist/title.      |
+|local mode:                            |
+|  local files are entirely private and |
+|  run purely in your browser's RAM.    |
+|  they will clear on page refresh.     |
 +---------------------------------------+</pre>
 
 <pre id="index-box" class="menu-box scrollable focus-hide"></pre>
@@ -289,31 +314,52 @@
 </div>
 
 <div id="lyrics-box" class="menu-box scrollable focus-hide">
-<pre style="margin: 0;" id="lyrics-content">waiting for track...</pre>
+<pre style="margin: 0; white-space: pre-wrap;" id="lyrics-content">waiting for track...</pre>
+</div>
+
+<div id="eq-box" class="menu-box focus-hide">
+<pre style="margin: 0;">+-- audio equalizer --------------------+</pre>
+    <p style="margin-top: 0.5em; margin-bottom: 0; line-height: 2;">
+        bass:   <a href="#" class="eq-btn" data-eq="bass" data-dir="-1">[&lt;]</a> <span id="eq-bass-bar">[|||||.....]</span> <a href="#" class="eq-btn" data-eq="bass" data-dir="1">[&gt;]</a><br>
+        mid:    <a href="#" class="eq-btn" data-eq="mid" data-dir="-1">[&lt;]</a> <span id="eq-mid-bar">[|||||.....]</span> <a href="#" class="eq-btn" data-eq="mid" data-dir="1">[&gt;]</a><br>
+        treble: <a href="#" class="eq-btn" data-eq="treble" data-dir="-1">[&lt;]</a> <span id="eq-treble-bar">[|||||.....]</span> <a href="#" class="eq-btn" data-eq="treble" data-dir="1">[&gt;]</a>
+    </p>
 </div>
 
 <div id="fx-box" class="menu-box focus-hide">
-<pre style="margin: 0;">
-+-- visual effects ---------------------+</pre>
+<pre style="margin: 0;">+-- special ----------------------------+</pre>
+    <p style="margin-top: 0.5em; margin-bottom: 1em; line-height: 2;">
+        <a href="#" class="fx-toggle" data-fx="kawaii" style="text-decoration: none;">[ ] kawaii overload</a>
+    </p>
+<div id="standard-fx">
+<pre style="margin: 0;">+-- visual effects ---------------------+</pre>
     <p style="margin-top: 0.5em; margin-bottom: 0; line-height: 2;">
+        <a href="#" class="fx-toggle" data-fx="theme-default" style="text-decoration: none;">[x] monochrome</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-amber" style="text-decoration: none;">[ ] amber phosphor</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-green" style="text-decoration: none;">[ ] hacker green</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-cyan" style="text-decoration: none;">[ ] cyanide</a><br>
+        <br>
         <a href="#" class="fx-toggle" data-fx="rgb" style="text-decoration: none;">[ ] rgb hue shift</a><br>
         <a href="#" class="fx-toggle" data-fx="crt" style="text-decoration: none;">[ ] crt scanlines</a><br>
         <a href="#" class="fx-toggle" data-fx="invert" style="text-decoration: none;">[ ] invert colors</a><br>
+        <br>
         <a href="#" class="fx-toggle" data-fx="bg-plasma" style="text-decoration: none;">[x] plasma bg</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-matrix" style="text-decoration: none;">[ ] matrix bg</a><br>
         <a href="#" class="fx-toggle" data-fx="bg-static" style="text-decoration: none;">[ ] static bg</a><br>
         <a href="#" class="fx-toggle" data-fx="bg-none" style="text-decoration: none;">[ ] no bg</a>
     </p>
+</div>
 </div>
 
     <hr class="section-line focus-hide">
     
     <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;">
         <a href="index.html" class="focus-hide">[cd ..]</a>
-        <a href="#" id="music-local" class="focus-hide">[local]</a>
+        <a href="#" id="mode-toggle" class="focus-hide">[mode: envshare]</a>
         <a href="#" id="music-focus">[focus]</a>
     </p>
-    <input type="file" id="local-file-input" accept="audio/*" style="display: none;">
-
+    
+    <input type="file" id="local-file-input" accept="audio/*" multiple style="display: none;">
 </div>
 
 <script src="playlist.js"></script>
@@ -336,39 +382,108 @@
             starContainer.appendChild(star);
         }
 
+        // --- UwU DOM Injection System ---
+        let isUwu = false;
+        const originalTextNodes = new Map();
+
+        function uwuText(str) {
+            if (!isUwu) return str;
+            return str.replace(/(?:r|l)/g, "w").replace(/(?:R|L)/g, "W")
+                      .replace(/n([aeiou])/g, "ny$1").replace(/N([aeiou])/g, "Ny$1")
+                      .replace(/N([AEIOU])/g, "NY$1").replace(/ove/g, "uv");
+        }
+
+        function initUwu() {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while ((node = walker.nextNode())) {
+                let parentTag = node.parentElement ? node.parentElement.tagName : '';
+                if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(parentTag)) continue;
+                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar')) continue;
+                
+                if (node.nodeValue.trim() !== "") originalTextNodes.set(node, node.nodeValue);
+            }
+        }
+        initUwu();
+
+        function toggleUwuDom() {
+            originalTextNodes.forEach((origText, node) => {
+                node.nodeValue = uwuText(origText);
+            });
+            // Re-render dynamic text blocks
+            renderGlobalIndex();
+            renderCustomPlaylistIndex();
+            updateFxUI();
+            updateEqUI();
+            loadTrack(currentCustomIndex);
+            updateAsciiBar(audio.currentTime / Math.max(1, audio.duration));
+            setVolume(audio.volume);
+        }
+
         // --- Visual FX State Manager ---
         const asciiBg = document.getElementById('ascii-bg');
-        const fxState = {
-            rgb: false,
-            crt: false,
-            invert: false,
-            bg: 'plasma' 
-        };
+        const fxState = { kawaii: false, theme: 'default', rgb: false, crt: false, invert: false, bg: 'plasma' };
+        let charOverride = null; 
 
         function updateFxUI() {
-            document.querySelector('[data-fx="rgb"]').innerText = fxState.rgb ? '[x] rgb hue shift' : '[ ] rgb hue shift';
-            document.querySelector('[data-fx="crt"]').innerText = fxState.crt ? '[x] crt scanlines' : '[ ] crt scanlines';
-            document.querySelector('[data-fx="invert"]').innerText = fxState.invert ? '[x] invert colors' : '[ ] invert colors';
+            let isK = fxState.kawaii || isUwu;
+
+            document.querySelector('[data-fx="kawaii"]').innerText = isK ? uwuText('[x] kawaii overload') : uwuText('[ ] kawaii overload');
             
-            document.querySelector('[data-fx="bg-plasma"]').innerText = fxState.bg === 'plasma' ? '[x] plasma bg' : '[ ] plasma bg';
-            document.querySelector('[data-fx="bg-static"]').innerText = fxState.bg === 'static' ? '[x] static bg' : '[ ] static bg';
-            document.querySelector('[data-fx="bg-none"]').innerText = fxState.bg === 'none' ? '[x] no bg' : '[ ] no bg';
+            const stdFx = document.getElementById('standard-fx');
+            if(stdFx) {
+                stdFx.style.opacity = isK ? '0.3' : '1';
+                stdFx.style.pointerEvents = isK ? 'none' : 'auto';
+            }
 
-            document.body.classList.toggle('rgb-mode', fxState.rgb);
-            document.body.classList.toggle('crt-mode', fxState.crt);
-            document.documentElement.classList.toggle('invert-mode', fxState.invert);
+            document.querySelectorAll('.fx-toggle:not([data-fx="kawaii"])').forEach(btn => {
+                let fx = btn.getAttribute('data-fx');
+                let isActive = false;
+                if (fx.startsWith('theme-')) isActive = (fxState.theme === fx.replace('theme-', ''));
+                else if (fx.startsWith('bg-')) isActive = (fxState.bg === fx.replace('bg-', ''));
+                else isActive = fxState[fx];
+                
+                let text = btn.innerText.substring(3);
+                btn.innerText = isActive ? uwuText(`[x]${text}`) : uwuText(`[ ]${text}`);
+            });
 
-            if(fxState.bg === 'none') asciiBg.innerText = '';
+            if (isK) {
+                document.documentElement.className = 'no-js theme-kawaii';
+                document.body.className = document.body.classList.contains('focus-mode') ? 'focus-mode' : '';
+            } else {
+                document.documentElement.className = 'no-js';
+                if (fxState.theme !== 'default') document.documentElement.classList.add(`theme-${fxState.theme}`);
+                document.documentElement.classList.toggle('invert-mode', fxState.invert);
+
+                let bodyClasses = [];
+                if (document.body.classList.contains('focus-mode')) bodyClasses.push('focus-mode');
+                if (fxState.rgb) bodyClasses.push('rgb-mode');
+                if (fxState.crt) bodyClasses.push('crt-mode');
+                if (charOverride !== null) bodyClasses.push('sway-mode');
+                document.body.className = bodyClasses.join(' ');
+            }
+
+            if (!isK && fxState.bg === 'none') asciiBg.innerText = '';
+
+            updateAsciiBar(audio.currentTime / Math.max(1, audio.duration));
+            setVolume(audio.volume);
+            updateEqUI();
         }
 
         document.querySelectorAll('.fx-toggle').forEach(btn => {
             btn.addEventListener('click', e => {
                 e.preventDefault();
                 let fx = btn.getAttribute('data-fx');
-                if (fx === 'rgb') fxState.rgb = !fxState.rgb;
-                if (fx === 'crt') fxState.crt = !fxState.crt;
-                if (fx === 'invert') fxState.invert = !fxState.invert;
-                if (fx.startsWith('bg-')) fxState.bg = fx.replace('bg-', '');
+                if (fx === 'kawaii') {
+                    fxState.kawaii = !fxState.kawaii;
+                    if (!fxState.kawaii && isUwu) {
+                        isUwu = false;
+                        toggleUwuDom();
+                    }
+                }
+                else if (fx.startsWith('theme-')) fxState.theme = fx.replace('theme-', '');
+                else if (fx.startsWith('bg-')) fxState.bg = fx.replace('bg-', '');
+                else fxState[fx] = !fxState[fx];
                 
                 localStorage.setItem('env_fx', JSON.stringify(fxState));
                 updateFxUI();
@@ -376,49 +491,74 @@
         });
 
         // --- Background Animations ---
-        const plasmaChars = " .,-~:;=!*#$@";
-        const staticChars = " ░▒▓█";
         let bgTime = 0;
+        let matrixCols = [];
+        let heartCols = [];
         
-        function drawPlasma() {
-            // Dividing by 7 ensures we always generate enough columns to cover the right edge
+        function drawBg() {
             let cols = Math.ceil(window.innerWidth / 7) + 2; 
             let rows = Math.ceil(window.innerHeight / 14);
             let str = "";
-            for (let y = 0; y < rows; y++) {
+
+            if (fxState.kawaii || isUwu) {
+                const heartChars = "♥♡✿❀✧";
+                if (heartCols.length !== cols) heartCols = Array(cols).fill(0).map(() => Math.random() * rows);
+                let grid = Array(rows).fill("").map(() => Array(cols).fill(" "));
                 for (let x = 0; x < cols; x++) {
-                    let cx = x * 0.1;
-                    let cy = y * 0.2;
-                    let v = Math.sin(cx + bgTime) + Math.sin(cy + bgTime) + Math.sin(cx + cy + bgTime);
-                    let idx = Math.floor(((v + 3) / 6) * plasmaChars.length);
-                    idx = Math.max(0, Math.min(plasmaChars.length - 1, idx));
-                    str += plasmaChars[idx];
+                    heartCols[x] += Math.random() * 0.15 + 0.05; 
+                    if (heartCols[x] > rows + 5) heartCols[x] = 0;
+                    let y = Math.floor(heartCols[x]);
+                    if (y >= 0 && y < rows) grid[y][x] = heartChars[Math.floor(Math.random() * heartChars.length)];
                 }
-                str += "\n";
+                asciiBg.innerText = grid.map(row => row.join("")).join("\n");
+                return;
+            }
+
+            if (fxState.bg === 'none') return;
+            
+            const plasmaChars = charOverride || " .,-~:;=!*#$@";
+            const staticChars = charOverride || " ░▒▓█";
+            const matrixChars = charOverride || "01ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ";
+
+            if (fxState.bg === 'plasma') {
+                for (let y = 0; y < rows; y++) {
+                    for (let x = 0; x < cols; x++) {
+                        let cx = x * 0.1, cy = y * 0.2;
+                        let v = Math.sin(cx + bgTime) + Math.sin(cy + bgTime) + Math.sin(cx + cy + bgTime);
+                        let idx = Math.floor(((v + 3) / 6) * plasmaChars.length);
+                        str += plasmaChars[Math.max(0, Math.min(plasmaChars.length - 1, idx))];
+                    }
+                    str += "\n";
+                }
+                bgTime += 0.05;
+            } 
+            else if (fxState.bg === 'static') {
+                for(let i = 0; i < rows * cols; i++) {
+                    str += staticChars[Math.floor(Math.random() * staticChars.length)];
+                    if((i + 1) % cols === 0) str += "\n";
+                }
+            }
+            else if (fxState.bg === 'matrix') {
+                if (matrixCols.length !== cols) matrixCols = Array(cols).fill(0).map(() => Math.random() * rows);
+                let grid = Array(rows).fill("").map(() => Array(cols).fill(" "));
+                for (let x = 0; x < cols; x++) {
+                    matrixCols[x] += Math.random() * 0.5 + 0.5;
+                    if (matrixCols[x] > rows + 10) matrixCols[x] = 0;
+                    let headY = Math.floor(matrixCols[x]);
+                    for(let tail = 0; tail < 8; tail++) {
+                        let y = headY - tail;
+                        if (y >= 0 && y < rows) grid[y][x] = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                    }
+                }
+                str = grid.map(row => row.join("")).join("\n");
             }
             asciiBg.innerText = str;
-            bgTime += 0.05;
         }
+        setInterval(drawBg, 65);
 
-        function drawStatic() {
-            let cols = Math.ceil(window.innerWidth / 7) + 2;
-            let rows = Math.ceil(window.innerHeight / 14);
-            let str = "";
-            for(let i = 0; i < rows * cols; i++) {
-                str += staticChars[Math.floor(Math.random() * staticChars.length)];
-                if((i + 1) % cols === 0) str += "\n";
-            }
-            asciiBg.innerText = str;
-        }
-
-        setInterval(() => {
-            if (fxState.bg === 'plasma') drawPlasma();
-            else if (fxState.bg === 'static') drawStatic();
-        }, 65);
-
-        // --- Core Data ---
+        // --- Core Data Initialization ---
         const rawPlaylist = typeof sharedPlaylist !== 'undefined' ? sharedPlaylist : Playlist; 
-        const globalPlaylist = rawPlaylist.map(item => {
+        const parsedGlobalPlaylist = rawPlaylist.map(item => {
             if (typeof item === 'string') {
                 let fileName = item.split('/').pop(); 
                 let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName; 
@@ -429,11 +569,24 @@
             return item;
         });
 
-        // --- State Management ---
-        let activePlaylistIndices = Array.from({length: globalPlaylist.length}, (_, i) => i); 
-        let currentCustomIndex = 0; 
-        let isCustomMode = false;
+        // --- Dual-Mode State Management ---
+        let playerMode = 'envshare'; 
+        let env_Playlist = parsedGlobalPlaylist;
+        let env_ActiveIndices = Array.from({length: env_Playlist.length}, (_, i) => i);
+        let env_Index = 0;
+        let env_IsCustom = false;
 
+        let loc_Playlist = [];
+        let loc_ActiveIndices = [];
+        let loc_Index = 0;
+        let loc_IsCustom = false;
+
+        let activePlaylist = env_Playlist;
+        let activePlaylistIndices = env_ActiveIndices;
+        let currentCustomIndex = env_Index;
+        let isCustomMode = env_IsCustom;
+
+        // --- DOM Elements ---
         const audio = document.getElementById('bg-audio');
         const toggleBtn = document.getElementById('music-toggle');
         const prevBtn = document.getElementById('music-prev');
@@ -441,7 +594,9 @@
         const randBtn = document.getElementById('music-rand'); 
         const gotoBtn = document.getElementById('music-goto');
         const focusBtn = document.getElementById('music-focus');
-        const localBtn = document.getElementById('music-local');
+        
+        const modeToggleBtn = document.getElementById('mode-toggle');
+        const addFilesBtn = document.getElementById('music-add-local');
         const localInput = document.getElementById('local-file-input');
 
         const trackTitleDisplay = document.getElementById('track-title');
@@ -452,59 +607,193 @@
         const visualizer = document.getElementById('ascii-visualizer');
         const statusText = document.getElementById('playlist-status-text');
         const lyricsContent = document.getElementById('lyrics-content');
+        const indexBox = document.getElementById('index-box');
+        const customIndexBox = document.getElementById('custom-index-box');
         
         const barLength = 20; 
         const volLength = 10;
-        const fillChar = '█';
-        const emptyChar = '-';
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+        
+        // --- Web Audio API (Hybrid Visualizer & EQ) ---
+        let audioCtx, analyser, dataArray, source;
+        let bassFilter, midFilter, trebleFilter;
         let vizInterval;
+        const eqState = { bass: 0, mid: 0, treble: 0 };
 
-        // --- Fake ASCII Visualizer ---
-        function animateVisualizer() {
+        function initAudioAPI() {
+            if (audioCtx) return; 
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64; 
+
+                bassFilter = audioCtx.createBiquadFilter();
+                bassFilter.type = "lowshelf";
+                bassFilter.frequency.value = 250;
+
+                midFilter = audioCtx.createBiquadFilter();
+                midFilter.type = "peaking";
+                midFilter.frequency.value = 1500;
+                midFilter.Q.value = 1;
+
+                trebleFilter = audioCtx.createBiquadFilter();
+                trebleFilter.type = "highshelf";
+                trebleFilter.frequency.value = 4000;
+
+                source = audioCtx.createMediaElementSource(audio);
+                source.connect(bassFilter);
+                bassFilter.connect(midFilter);
+                midFilter.connect(trebleFilter);
+                trebleFilter.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                bassFilter.gain.value = eqState.bass;
+                midFilter.gain.value = eqState.mid;
+                trebleFilter.gain.value = eqState.treble;
+            } catch (e) {
+                console.warn("Web Audio API failed to init:", e);
+            }
+        }
+
+        function drawVisualizer() {
+            if (audio.paused) return;
+            if (analyser) analyser.getByteFrequencyData(dataArray);
+            let sum = analyser ? dataArray.reduce((a, b) => a + b, 0) : 0;
+            
             let vizText = '';
-            for(let i = 0; i < 12; i++) {
-                vizText += bars[Math.floor(Math.random() * bars.length)];
+            let cFill = (fxState.kawaii || isUwu) ? '♥' : '█';
+
+            if (sum > 0) {
+                const step = Math.floor(dataArray.length / 12); 
+                for(let i = 0; i < 12; i++) {
+                    let bucketSum = 0;
+                    for(let j = 0; j < step; j++) bucketSum += dataArray[(i * step) + j];
+                    let avg = bucketSum / step;
+                    let barIdx = Math.floor((avg / 255) * 7); 
+                    vizText += bars[Math.max(0, Math.min(7, barIdx))];
+                }
+                if(fxState.kawaii || isUwu) vizText = vizText.replace(/█/g, cFill).replace(/▇/g, cFill).replace(/▆/g, cFill);
+            } else {
+                for(let i = 0; i < 12; i++) {
+                    let char = bars[Math.floor(Math.random() * bars.length)];
+                    vizText += (fxState.kawaii || isUwu) && char.trim() ? cFill : char;
+                }
             }
             visualizer.innerText = vizText;
         }
 
-        // --- Volume Logic ---
-        function setVolume(val) {
-            audio.volume = Math.max(0, Math.min(1, val));
-            let fillCount = Math.round(audio.volume * volLength);
-            volBar.innerText = '[' + '|'.repeat(fillCount) + '.'.repeat(volLength - fillCount) + ']';
-            localStorage.setItem('env_vol', audio.volume);
+        // --- EQ Logic ---
+        function updateEqUI() {
+            ['bass', 'mid', 'treble'].forEach(band => {
+                let val = eqState[band];
+                let fill = Math.floor((val + 15) / 3); // -15 to +15 => 0 to 10
+                fill = Math.max(0, Math.min(10, fill));
+                
+                let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
+                let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '.';
+                let bar = '[' + cFill.repeat(fill) + cEmpty.repeat(10 - fill) + ']';
+                
+                let el = document.getElementById(`eq-${band}-bar`);
+                if (el) el.innerText = bar;
+
+                if (audioCtx) {
+                    if (band === 'bass' && bassFilter) bassFilter.gain.value = val;
+                    if (band === 'mid' && midFilter) midFilter.gain.value = val;
+                    if (band === 'treble' && trebleFilter) trebleFilter.gain.value = val;
+                }
+            });
+            localStorage.setItem('env_eq', JSON.stringify(eqState));
         }
 
-        // --- Lyrics API Logic ---
+        document.querySelectorAll('.eq-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                let band = btn.getAttribute('data-eq');
+                let dir = parseInt(btn.getAttribute('data-dir'), 10);
+                eqState[band] += dir * 3;
+                eqState[band] = Math.max(-15, Math.min(15, eqState[band]));
+                updateEqUI();
+            });
+        });
+
+        // --- Synced Lyrics Parser ---
+        let currentParsedLyrics = [];
+
         async function fetchLyrics(trackName) {
-            lyricsContent.innerText = `fetching lyrics for:\n${trackName}\n...`;
+            lyricsContent.innerText = uwuText(`fetching lyrics for:\n${trackName}\n...`);
+            currentParsedLyrics = [];
             try {
                 let query = encodeURIComponent(trackName);
                 let response = await fetch(`https://lrclib.net/api/search?q=${query}`);
                 let data = await response.json();
                 
                 if (data && data.length > 0) {
-                    let lyrics = data[0].syncedLyrics || data[0].plainLyrics;
-                    if (lyrics) {
-                        lyricsContent.innerText = `+-- lyrics found --------------+\n\n${lyrics}\n\n+------------------------------+`;
+                    if (data[0].syncedLyrics) {
+                        currentParsedLyrics = data[0].syncedLyrics.split('\n').map(line => {
+                            let match = line.match(/\[(\d{2}):(\d{2})\.(\d{2,3})\](.*)/);
+                            if(match) {
+                                let m = parseInt(match[1], 10);
+                                let s = parseInt(match[2], 10);
+                                let ms = parseInt(match[3], 10) / (match[3].length === 3 ? 1000 : 100);
+                                return { time: (m * 60) + s + ms, text: match[4].trim() || '♪' };
+                            }
+                            return null;
+                        }).filter(l => l);
+                        lyricsContent.innerHTML = uwuText("synced lyrics loaded.\nplay track to scroll.");
+                    } else if (data[0].plainLyrics) {
+                        lyricsContent.innerText = uwuText(`+-- plain lyrics --------------+\n\n${data[0].plainLyrics}\n\n+------------------------------+`);
                     } else {
-                        lyricsContent.innerText = "song found in database, but no lyrics attached.";
+                        lyricsContent.innerText = uwuText("song found in database, but no lyrics attached.");
                     }
                 } else {
-                    lyricsContent.innerText = "no lyrics found in external database.\n(custom/indie tracks often return empty)";
+                    lyricsContent.innerText = uwuText("no lyrics found in external database.\n(custom/indie tracks often return empty)");
                 }
             } catch (err) {
-                lyricsContent.innerText = "error connecting to lyrics database.";
+                lyricsContent.innerText = uwuText("error connecting to lyrics database.");
             }
+        }
+
+        function updateLyricsScroll() {
+            if (currentParsedLyrics.length === 0) return;
+            
+            let t = audio.currentTime;
+            let activeIdx = -1;
+            for(let i = 0; i < currentParsedLyrics.length; i++) {
+                if (t >= currentParsedLyrics[i].time) activeIdx = i;
+                else break;
+            }
+
+            let html = "";
+            if (activeIdx >= 1) html += `<span style="opacity: 0.4;">${uwuText(currentParsedLyrics[activeIdx-1].text)}</span>\n`;
+            if (activeIdx >= 0) html += `<strong style="color: var(--text-color); text-shadow: 0 0 4px var(--prompt-color);">> ${uwuText(currentParsedLyrics[activeIdx].text)}</strong>\n`;
+            
+            let lookAhead = 5;
+            for(let j = activeIdx + 1; j < currentParsedLyrics.length && j <= activeIdx + lookAhead; j++) {
+                html += `${uwuText(currentParsedLyrics[j].text)}\n`;
+            }
+            
+            lyricsContent.innerHTML = html || "♪";
+        }
+
+        // --- Volume Logic ---
+        function setVolume(val) {
+            audio.volume = Math.max(0, Math.min(1, val));
+            let fillCount = Math.round(audio.volume * volLength);
+            let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
+            let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '.';
+            volBar.innerText = '[' + cFill.repeat(fillCount) + cEmpty.repeat(volLength - fillCount) + ']';
+            localStorage.setItem('env_vol', audio.volume);
         }
 
         // --- Memory (Local Storage) ---
         function saveState() {
-            localStorage.setItem('env_track', currentCustomIndex);
-            localStorage.setItem('env_custom_mode', isCustomMode);
-            localStorage.setItem('env_custom_list', JSON.stringify(activePlaylistIndices));
+            if (playerMode === 'envshare') {
+                localStorage.setItem('env_track', currentCustomIndex);
+                localStorage.setItem('env_custom_mode', isCustomMode);
+                localStorage.setItem('env_custom_list', JSON.stringify(activePlaylistIndices));
+            }
         }
 
         function loadState() {
@@ -514,27 +803,32 @@
             const savedTime = localStorage.getItem('env_time');
             const savedVol = localStorage.getItem('env_vol');
             const savedFx = localStorage.getItem('env_fx');
+            const savedEq = localStorage.getItem('env_eq');
 
-            if (savedFx) {
-                Object.assign(fxState, JSON.parse(savedFx));
-            }
+            if (savedFx) Object.assign(fxState, JSON.parse(savedFx));
+            if (savedEq) Object.assign(eqState, JSON.parse(savedEq));
+            
             updateFxUI();
+            updateEqUI();
 
             if (savedCustomMode === 'true' && savedList) {
-                isCustomMode = true;
-                activePlaylistIndices = JSON.parse(savedList);
-                statusText.innerText = ">> custom playlist active";
+                env_IsCustom = true;
+                env_ActiveIndices = JSON.parse(savedList);
+                statusText.innerText = uwuText(">> custom playlist active");
             }
 
             if (savedTrack !== null) {
-                currentCustomIndex = parseInt(savedTrack, 10);
-                if (currentCustomIndex >= activePlaylistIndices.length) currentCustomIndex = 0;
+                env_Index = parseInt(savedTrack, 10);
+                if (env_Index >= env_ActiveIndices.length) env_Index = 0;
             } else {
-                currentCustomIndex = Math.floor(Math.random() * activePlaylistIndices.length);
+                env_Index = Math.floor(Math.random() * env_ActiveIndices.length);
             }
 
+            currentCustomIndex = env_Index;
+            activePlaylistIndices = env_ActiveIndices;
+            isCustomMode = env_IsCustom;
+
             setVolume(savedVol !== null ? parseFloat(savedVol) : 0.5);
-            
             loadTrack(currentCustomIndex);
 
             if (savedTime !== null) {
@@ -546,10 +840,12 @@
         }
 
         setInterval(() => {
-            if (!audio.paused) localStorage.setItem('env_time', audio.currentTime);
+            if (!audio.paused && playerMode === 'envshare') {
+                localStorage.setItem('env_time', audio.currentTime);
+            }
         }, 5000); 
 
-        // --- Player Logic ---
+        // --- Core Player ---
         function formatTime(seconds) {
             if (isNaN(seconds)) return "0:00";
             const mins = Math.floor(seconds / 60);
@@ -561,60 +857,83 @@
             let fillCount = Math.floor(percent * barLength);
             fillCount = Math.max(0, Math.min(barLength, fillCount));
             let emptyCount = barLength - fillCount;
-            asciiBar.innerText = '[' + fillChar.repeat(fillCount) + emptyChar.repeat(emptyCount) + ']';
+            let cFill = (fxState.kawaii || isUwu) ? '♥' : '█';
+            let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '-';
+            asciiBar.innerText = '[' + cFill.repeat(fillCount) + cEmpty.repeat(emptyCount) + ']';
         }
 
         function loadTrack(relativeIndex) {
+            if (activePlaylist.length === 0) {
+                trackTitleDisplay.innerHTML = uwuText(`no local tracks mapped to RAM. [click add files ->]`);
+                updateAsciiBar(0);
+                timeCurrent.innerText = "0:00";
+                timeTotal.innerText = "0:00";
+                audio.removeAttribute('src'); 
+                return;
+            }
+
             let globalIndex = activePlaylistIndices[relativeIndex];
-            audio.src = globalPlaylist[globalIndex].src;
+            audio.src = activePlaylist[globalIndex].src;
             
-            let cleanTitle = globalPlaylist[globalIndex].title;
+            let cleanTitle = activePlaylist[globalIndex].title;
             let trackNumDisplay = relativeIndex + 1;
             let totalDisplay = activePlaylistIndices.length;
-            trackTitleDisplay.innerHTML = `${cleanTitle} <span style="color: var(--prompt-color); font-size: 0.9em;">[${trackNumDisplay}/${totalDisplay}]</span>`;
+            trackTitleDisplay.innerHTML = `${uwuText(cleanTitle)} <span style="color: var(--prompt-color); font-size: 0.9em;">[${trackNumDisplay}/${totalDisplay}]</span>`;
             
             updateAsciiBar(0);
             timeCurrent.innerText = "0:00";
             timeTotal.innerText = "0:00";
+            
             saveState();
-
             fetchLyrics(cleanTitle);
         }
 
         function playAudio() {
+            if (activePlaylist.length === 0) return;
+            
+            initAudioAPI();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
             audio.play().then(() => {
-                toggleBtn.innerText = '[pause]';
-                visualizer.style.display = 'inline-block';
+                toggleBtn.innerText = uwuText('[pause]');
+                if (!document.body.classList.contains('focus-mode')) {
+                    visualizer.style.display = 'inline-block';
+                }
                 clearInterval(vizInterval);
-                animateVisualizer(); 
-                vizInterval = setInterval(animateVisualizer, 120);
+                drawVisualizer(); 
+                vizInterval = setInterval(drawVisualizer, 100);
             }).catch(error => {
                 console.error("Audio playback failed:", error);
-                trackTitleDisplay.innerText = "Error loading audio file";
+                trackTitleDisplay.innerText = uwuText("Error loading audio file");
             });
         }
 
         function pauseAudio() {
             audio.pause();
-            toggleBtn.innerText = '[play]';
+            toggleBtn.innerText = uwuText('[play]');
             visualizer.style.display = 'none';
             clearInterval(vizInterval);
-            localStorage.setItem('env_time', audio.currentTime); 
+            if (playerMode === 'envshare') {
+                localStorage.setItem('env_time', audio.currentTime); 
+            }
         }
 
         function nextTrack() {
+            if (activePlaylist.length === 0) return;
             currentCustomIndex = (currentCustomIndex + 1) % activePlaylistIndices.length;
             loadTrack(currentCustomIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
+            if (toggleBtn.innerText.includes('pause')) playAudio();
         }
 
         function prevTrack() {
+            if (activePlaylist.length === 0) return;
             currentCustomIndex = (currentCustomIndex - 1 + activePlaylistIndices.length) % activePlaylistIndices.length;
             loadTrack(currentCustomIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
+            if (toggleBtn.innerText.includes('pause')) playAudio();
         }
 
         function playRandomTrack() {
+            if (activePlaylist.length === 0) return;
             if (activePlaylistIndices.length > 1) {
                 let newIndex;
                 do {
@@ -623,11 +942,134 @@
                 currentCustomIndex = newIndex;
             }
             loadTrack(currentCustomIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
+            if (toggleBtn.innerText.includes('pause')) playAudio();
         }
+
+        // --- Sandboxing System ---
+        function syncPointersToState() {
+            if (playerMode === 'envshare') {
+                env_Index = currentCustomIndex;
+                env_ActiveIndices = activePlaylistIndices;
+                env_IsCustom = isCustomMode;
+            } else {
+                loc_Index = currentCustomIndex;
+                loc_ActiveIndices = activePlaylistIndices;
+                loc_IsCustom = isCustomMode;
+            }
+        }
+
+        function syncStateToPointers() {
+            if (playerMode === 'envshare') {
+                activePlaylist = env_Playlist;
+                activePlaylistIndices = env_ActiveIndices;
+                currentCustomIndex = env_Index;
+                isCustomMode = env_IsCustom;
+            } else {
+                activePlaylist = loc_Playlist;
+                activePlaylistIndices = loc_ActiveIndices;
+                currentCustomIndex = loc_Index;
+                isCustomMode = loc_IsCustom;
+            }
+        }
+
+        function renderGlobalIndex() {
+            let title = playerMode === 'envshare' ? "envshare global index" : "local files index";
+            let str = `+-- ${title} `.padEnd(40, "-") + "+\n";
+            
+            if (activePlaylist.length === 0) {
+                str += "| (no files added to RAM yet)           |\n";
+            } else {
+                activePlaylist.forEach((track, i) => {
+                    let num = String(i + 1).padStart(2, '0');
+                    let line = `| ${num}. ${track.title}`;
+                    if (line.length > 39) line = line.substring(0, 36) + "...";
+                    str += line.padEnd(40, " ") + "|\n";
+                });
+            }
+            str += "+---------------------------------------+";
+            indexBox.innerText = uwuText(str);
+        }
+
+        function renderCustomPlaylistIndex() {
+            let headerTitle = isCustomMode ? "custom playlist queue" : "active queue";
+            let str = `+-- ${headerTitle} `.padEnd(40, "-") + "+\n";
+            
+            if (activePlaylistIndices.length === 0) {
+                str += "| (queue empty)                         |\n";
+            } else {
+                activePlaylistIndices.forEach((globalIdx, i) => {
+                    let track = activePlaylist[globalIdx];
+                    let num = String(i + 1).padStart(2, '0');
+                    let line = `| ${num}. ${track.title}`;
+                    if (line.length > 39) line = line.substring(0, 36) + "...";
+                    str += line.padEnd(40, " ") + "|\n";
+                });
+            }
+            str += "+---------------------------------------+";
+            customIndexBox.innerText = uwuText(str);
+        }
+
+        modeToggleBtn.addEventListener('click', e => {
+            e.preventDefault();
+            syncPointersToState(); 
+            pauseAudio();
+
+            if (playerMode === 'envshare') {
+                playerMode = 'local';
+                modeToggleBtn.innerText = uwuText('[mode: local]');
+                addFilesBtn.style.display = 'inline-block';
+                statusText.innerText = loc_IsCustom ? uwuText(">> custom playlist active") : "";
+            } else {
+                playerMode = 'envshare';
+                modeToggleBtn.innerText = uwuText('[mode: envshare]');
+                addFilesBtn.style.display = 'none';
+                statusText.innerText = env_IsCustom ? uwuText(">> custom playlist active") : "";
+            }
+
+            syncStateToPointers();
+            renderGlobalIndex();
+            renderCustomPlaylistIndex();
+            loadTrack(currentCustomIndex);
+        });
+
+        addFilesBtn.addEventListener('click', e => {
+            e.preventDefault();
+            localInput.click();
+        });
+
+        localInput.addEventListener('change', e => {
+            if (e.target.files.length > 0) {
+                let wasEmpty = loc_Playlist.length === 0;
+
+                Array.from(e.target.files).forEach(file => {
+                    const fileURL = URL.createObjectURL(file);
+                    let cleanName = file.name.replace(/\.[^/.]+$/, "");
+                    if (cleanName.length > 35) cleanName = cleanName.substring(0, 32) + "...";
+                    loc_Playlist.push({ src: fileURL, title: cleanName });
+                });
+
+                loc_IsCustom = false;
+                loc_ActiveIndices = Array.from({length: loc_Playlist.length}, (_, i) => i);
+                statusText.innerText = "";
+                
+                syncStateToPointers();
+                renderGlobalIndex();
+                renderCustomPlaylistIndex();
+
+                if (wasEmpty) {
+                    currentCustomIndex = 0;
+                    loadTrack(currentCustomIndex);
+                    playAudio();
+                }
+
+                localInput.value = ''; 
+            }
+        });
 
         // --- Custom Playlist Parser ---
         function buildCustomPlaylist(inputStr) {
+            if (activePlaylist.length === 0) return false;
+
             let res = new Set();
             let parts = inputStr.split(',');
             for (let p of parts) {
@@ -638,12 +1080,12 @@
                     if (!isNaN(s) && !isNaN(e)) {
                         let min = Math.min(s, e), max = Math.max(s, e);
                         for (let i = min; i <= max; i++) {
-                            if (i >= 1 && i <= globalPlaylist.length) res.add(i - 1);
+                            if (i >= 1 && i <= activePlaylist.length) res.add(i - 1);
                         }
                     }
                 } else {
                     let n = parseInt(p, 10);
-                    if (!isNaN(n) && n >= 1 && n <= globalPlaylist.length) res.add(n - 1);
+                    if (!isNaN(n) && n >= 1 && n <= activePlaylist.length) res.add(n - 1);
                 }
             }
             
@@ -656,31 +1098,15 @@
             activePlaylistIndices = finalArr;
             isCustomMode = true;
             currentCustomIndex = 0; 
-            statusText.innerText = ">> custom playlist active";
+            statusText.innerText = uwuText(">> custom playlist active");
             loadTrack(currentCustomIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
+            if (toggleBtn.innerText.includes('pause')) playAudio();
             saveState();
             renderCustomPlaylistIndex();
             return true;
         }
 
-        function renderCustomPlaylistIndex() {
-            let headerTitle = isCustomMode ? "custom playlist" : "global playlist";
-            let str = `+-- ${headerTitle} `.padEnd(40, "-") + "+\n";
-            
-            activePlaylistIndices.forEach((globalIdx, i) => {
-                let track = globalPlaylist[globalIdx];
-                let num = String(i + 1).padStart(2, '0');
-                let line = `| ${num}. ${track.title}`;
-                if (line.length > 39) line = line.substring(0, 36) + "...";
-                str += line.padEnd(40, " ") + "|\n";
-            });
-            
-            str += "+---------------------------------------+";
-            document.getElementById('custom-index-box').innerText = str;
-        }
-
-        // --- UI Interactions ---
+        // --- UI Listeners ---
         toggleBtn.addEventListener('click', e => { e.preventDefault(); audio.paused ? playAudio() : pauseAudio(); });
         nextBtn.addEventListener('click', e => { e.preventDefault(); nextTrack(); });
         prevBtn.addEventListener('click', e => { e.preventDefault(); prevTrack(); });
@@ -688,69 +1114,33 @@
         
         gotoBtn.addEventListener('click', e => {
             e.preventDefault();
-            let msg = isCustomMode ? `enter custom list index, 1-${activePlaylistIndices.length}` : `enter track number, 1-${globalPlaylist.length}`;
+            if (activePlaylist.length === 0) return;
+            let msg = isCustomMode ? `enter custom list index, 1-${activePlaylistIndices.length}` : `enter track number, 1-${activePlaylist.length}`;
             let input = prompt(msg);
             if (input !== null && input.trim() !== "") {
                 let trackNum = parseInt(input, 10);
                 if (!isNaN(trackNum) && trackNum >= 1 && trackNum <= activePlaylistIndices.length) {
                     currentCustomIndex = trackNum - 1;
                     loadTrack(currentCustomIndex);
-                    if (toggleBtn.innerText === '[pause]') playAudio();
+                    if (toggleBtn.innerText.includes('pause')) playAudio();
                 } else {
                     alert("invalid track number.");
                 }
             }
         });
 
-        // --- Local Audio Overlay ---
-        localBtn.addEventListener('click', e => {
-            e.preventDefault();
-            localInput.click();
-        });
-
-        localInput.addEventListener('change', e => {
-            if (e.target.files.length > 0) {
-                const file = e.target.files[0];
-                const fileURL = URL.createObjectURL(file);
-                
-                audio.src = fileURL;
-                
-                let cleanName = file.name.replace(/\.[^/.]+$/, "");
-                if (cleanName.length > 35) cleanName = cleanName.substring(0, 32) + "...";
-                
-                trackTitleDisplay.innerHTML = `${cleanName} <span style="color: var(--prompt-color); font-size: 0.9em;">[local]</span>`;
-                
-                updateAsciiBar(0);
-                timeCurrent.innerText = "0:00";
-                timeTotal.innerText = "0:00";
-                
-                playAudio();
-                localInput.value = ''; 
-                
-                fetchLyrics(cleanName);
-            }
-        });
-
-        // --- Focus Mode Toggle ---
         focusBtn.addEventListener('click', e => {
             e.preventDefault();
-            const body = document.body;
-            body.classList.toggle('focus-mode');
-            
-            if (body.classList.contains('focus-mode')) {
-                focusBtn.innerText = '[unfocus]';
+            document.body.classList.toggle('focus-mode');
+            if (document.body.classList.contains('focus-mode')) {
+                focusBtn.innerText = uwuText('[unfocus]');
                 document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
-                document.getElementById('music-info').innerText = '[info +]';
-                document.getElementById('music-index').innerText = '[index +]';
-                document.getElementById('music-playlist').innerText = '[playlist +]';
-                document.getElementById('music-lyrics').innerText = '[lyrics +]';
-                document.getElementById('music-fx').innerText = '[fx +]';
+                document.querySelectorAll('.menu-toggle').forEach(btn => btn.innerText = uwuText(btn.innerText.replace('-', '+')));
             } else {
-                focusBtn.innerText = '[focus]';
+                focusBtn.innerText = uwuText('[focus]');
             }
         });
 
-        // Progress Bar Click
         asciiBar.addEventListener('click', e => {
             if (audio.duration) {
                 const rect = asciiBar.getBoundingClientRect();
@@ -760,17 +1150,7 @@
             }
         });
 
-        // Volume Bar Click
-        volBar.addEventListener('click', e => {
-            const rect = volBar.getBoundingClientRect();
-            let clickX = e.clientX - rect.left - 8; 
-            let percent = Math.max(0, Math.min(1, clickX / (rect.width - 16)));
-            setVolume(percent);
-        });
-
-        // --- Playlist UI Interactions ---
         const playlistInput = document.getElementById('playlist-input');
-        
         document.getElementById('playlist-load').addEventListener('click', e => {
             e.preventDefault();
             if(playlistInput.value) buildCustomPlaylist(playlistInput.value);
@@ -778,7 +1158,7 @@
 
         document.getElementById('playlist-clear').addEventListener('click', e => {
             e.preventDefault();
-            activePlaylistIndices = Array.from({length: globalPlaylist.length}, (_, i) => i);
+            activePlaylistIndices = Array.from({length: activePlaylist.length}, (_, i) => i);
             isCustomMode = false;
             playlistInput.value = '';
             statusText.innerText = "";
@@ -786,12 +1166,10 @@
             loadTrack(currentCustomIndex);
             saveState();
             renderCustomPlaylistIndex();
-            if (toggleBtn.innerText === '[pause]') playAudio();
+            if (toggleBtn.innerText.includes('pause')) playAudio();
         });
 
-        // --- Mutually Exclusive Dropdowns ---
-        const menuToggles = document.querySelectorAll('.menu-toggle');
-        menuToggles.forEach(btn => {
+        document.querySelectorAll('.menu-toggle').forEach(btn => {
             btn.addEventListener('click', e => {
                 e.preventDefault();
                 let targetId = btn.getAttribute('data-target');
@@ -799,64 +1177,62 @@
                 let isClosing = targetBox.style.display === 'block';
 
                 document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
-                document.getElementById('music-info').innerText = '[info +]';
-                document.getElementById('music-index').innerText = '[index +]';
-                document.getElementById('music-playlist').innerText = '[playlist +]';
-                document.getElementById('music-lyrics').innerText = '[lyrics +]';
-                document.getElementById('music-fx').innerText = '[fx +]';
+                document.querySelectorAll('.menu-toggle').forEach(tBtn => tBtn.innerText = uwuText(tBtn.innerText.replace('-', '+')));
 
                 if (!isClosing) {
                     targetBox.style.display = 'block';
-                    btn.innerText = btn.innerText.replace('+', '-');
+                    btn.innerText = uwuText(btn.innerText.replace('+', '-'));
                 }
             });
         });
 
-        // Generate static Global Index Box
-        let globalIndexStr = "+-- global index -----------------------+\n";
-        globalPlaylist.forEach((track, i) => {
-            let num = String(i + 1).padStart(2, '0');
-            let line = `| ${num}. ${track.title}`;
-            if (line.length > 39) line = line.substring(0, 36) + "...";
-            globalIndexStr += line.padEnd(40, " ") + "|\n";
-        });
-        globalIndexStr += "+---------------------------------------+";
-        document.getElementById('index-box').innerText = globalIndexStr;
-
-        // --- Audio Listeners ---
+        // --- Audio Time Listeners ---
         audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
         audio.addEventListener('timeupdate', () => {
             if (audio.duration) {
                 updateAsciiBar(audio.currentTime / audio.duration);
                 timeCurrent.innerText = formatTime(audio.currentTime);
+                updateLyricsScroll();
             }
         });
         audio.addEventListener('ended', nextTrack);
 
-        // --- Keyboard Shortcuts ---
+        // --- Secret Keylogger & Keybinds ---
         let secretBuffer = "";
         document.addEventListener('keydown', e => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            
-            // Allow normal browser shortcuts (like Shift+R for refresh)
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
-            // Secret RGB check
             if (e.key && e.key.length === 1) {
                 secretBuffer += e.key.toLowerCase();
-                if (secretBuffer.length > 3) secretBuffer = secretBuffer.slice(-3);
-                if (secretBuffer === "rgb") {
+                if (secretBuffer.length > 4) secretBuffer = secretBuffer.slice(-4);
+                
+                if (secretBuffer.endsWith("rgb")) {
                     fxState.rgb = !fxState.rgb;
                     localStorage.setItem('env_fx', JSON.stringify(fxState));
                     updateFxUI();
-                    secretBuffer = ""; 
+                } else if (secretBuffer.endsWith("uwu") || secretBuffer.endsWith("nya")) {
+                    isUwu = true;
+                    fxState.kawaii = true;
+                    charOverride = " uwonyx3^~";
+                    localStorage.setItem('env_fx', JSON.stringify(fxState));
+                    updateFxUI();
+                    toggleUwuDom();
+                    secretBuffer = "";
+                } else if (secretBuffer.endsWith("rmrf")) {
+                    document.body.classList.add('rmrf-mode');
+                    setTimeout(() => { document.body.innerHTML = "<p style='color: #ff5555'>bash: /bin/rm: Permission denied... just kidding.<br><br>[SYSTEM HALTED]</p>"; }, 2000);
+                } else if (secretBuffer.endsWith("sway")) {
+                    charOverride = null;
+                    document.body.classList.toggle('sway-mode');
+                    updateFxUI();
                 }
             }
 
             switch(e.code) {
                 case 'Space':
                     e.preventDefault(); 
-                    audio.paused ? playAudio() : pauseAudio();
+                    if (activePlaylist.length > 0) audio.paused ? playAudio() : pauseAudio();
                     break;
                 case 'ArrowRight':
                     e.preventDefault();
@@ -885,6 +1261,7 @@
 
         // --- Boot ---
         loadState();
+        renderGlobalIndex();
         renderCustomPlaylistIndex();
     });
 </script>
