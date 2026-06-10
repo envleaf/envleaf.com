@@ -444,6 +444,8 @@
         <a href="#" id="opt-deck" style="text-decoration: none;">[ ] deck layout</a><br>
         <a href="#" id="opt-focus" style="text-decoration: none;">[ ] focus mode</a><br>
         <br>
+        <a href="#" id="opt-local" style="text-decoration: none;">[mode: local]</a><br>
+        <br>
         <a href="#" id="opt-reset" style="color: #ff5555; text-decoration: none;">[factory reset]</a>
     </p>
 </div>
@@ -550,7 +552,7 @@
             optDeckBtn.innerText = isSway ? uwuText('[x] deck layout') : uwuText('[ ] deck layout');
             optFocusBtn.innerText = document.body.classList.contains('focus-mode') ? uwuText('[x] focus mode') : uwuText('[ ] focus mode');
             
-            if (optLocalBtn) optLocalBtn.innerText = playerMode === 'local' ? uwuText('[mode: local]') : uwuText('[mode: envshare]');
+            if (optLocalBtn) optLocalBtn.innerText = playerMode === 'local' ? uwuText('[mode: local]') : uwuText('[mode: envshare (requires auth)]');
 
             if (optResetBtn.innerText.includes('suwe') || optResetBtn.innerText.includes('sure')) {
                 optResetBtn.innerText = uwuText('[sure?]');
