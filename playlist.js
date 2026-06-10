@@ -80,7 +80,35 @@ const Playlist = [
     { src: 'https://audio.envleaf.com/79.ogg', title: '100 gecs - one million dollars' },
     { src: 'https://audio.envleaf.com/80.ogg', title: '100 gecs - the most wanted person in the united states' },
     { src: 'https://audio.envleaf.com/81.ogg', title: '100 gecs - i got my tooth removed' },
-    { src: 'https://audio.envleaf.com/82.ogg', title: '100 gecs - mememe' }
+    { src: 'https://audio.envleaf.com/82.ogg', title: '100 gecs - mememe' },
+     { src: 'https://audio.envleaf.com/83.ogg', title: 'afroman - crazy rap (colt 45 & 2 zig zags)' },
+    { src: 'https://audio.envleaf.com/84.ogg', title: 'brakence - bugging!' },
+    { src: 'https://audio.envleaf.com/85.ogg', title: '100 gecs, laura les, dylan brady - 800 db cloud' },
+    { src: 'https://audio.envleaf.com/86.ogg', title: 'drake - passionfruit' },
+    { src: 'https://audio.envleaf.com/87.ogg', title: 'kanye west - all of the lights' },
+    { src: 'https://audio.envleaf.com/88.ogg', title: 'childish gambino - redbone' },
+    { src: 'https://audio.envleaf.com/89.ogg', title: 'kanye west;rick ross - devil in a new dress' },
+    { src: 'https://audio.envleaf.com/90.ogg', title: '100 gecs, laura les, dylan brady - hand crushed by a mallet' },
+    { src: 'https://audio.envleaf.com/91.ogg', title: 'kanye west;pusha t - runaway' },
+    { src: 'https://audio.envleaf.com/92.ogg', title: 'tyler, the creator - goblin' },
+    { src: 'https://audio.envleaf.com/93.ogg', title: 'tyler, the creator - yonkers' },
+    { src: 'https://audio.envleaf.com/94.ogg', title: 'tyler, the creator - radicals' },
+    { src: 'https://audio.envleaf.com/95.ogg', title: 'tyler, the creator - she' },
+    { src: 'https://audio.envleaf.com/96.ogg', title: 'tyler, the creator - transylvania' },
+    { src: 'https://audio.envleaf.com/97.ogg', title: 'tyler, the creator - nightmare' },
+    { src: 'https://audio.envleaf.com/98.ogg', title: 'tyler, the creator - tron cat' },
+    { src: 'https://audio.envleaf.com/99.ogg', title: 'tyler, the creator - her' },
+    { src: 'https://audio.envleaf.com/100.ogg', title: 'tyler, the creator - sandwitches' },
+    { src: 'https://audio.envleaf.com/101.ogg', title: 'tyler, the creator - fish' },
+    { src: 'https://audio.envleaf.com/102.ogg', title: 'tyler, the creator - analog' },
+    { src: 'https://audio.envleaf.com/103.ogg', title: 'tyler, the creator - b.s.d.' },
+    { src: 'https://audio.envleaf.com/104.ogg', title: 'tyler, the creator - window' },
+    { src: 'https://audio.envleaf.com/105.ogg', title: 'tyler, the creator - au79' },
+    { src: 'https://audio.envleaf.com/106.ogg', title: 'tyler, the creator - golden' },
+    { src: 'https://audio.envleaf.com/107.ogg', title: 'tyler, the creator - burger' },
+    { src: 'https://audio.envleaf.com/108.ogg', title: 'tyler, the creator - untitled 63' },
+    { src: 'https://audio.envleaf.com/109.ogg', title: 'tyler, the creator - steak sauce' }
+
 
 
 ];
