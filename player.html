@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>envleaf's player</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    
+    <meta property="og:title" content="envleaf's music player" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://envleaf.com/player.html" />
+    <meta property="og:description" content="a minimalist, terminal-style audio player." />
+    <meta name="theme-color" content="#050505">
+    <meta name="twitter:card" content="summary">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #050505; 
+            --text-color: #d4d4d4; 
+            --prompt-color: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Source Code Pro', monospace;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .star {
+            position: fixed;
+            background-color: #ffffff;
+            border-radius: 50%;
+            z-index: -1;
+            animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.1; }
+        }
+
+        .player-container {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 1;
+        }
+
+        p { margin-bottom: 1.5em; }
+
+        a {
+            color: #ffffff;
+            text-decoration: underline;
+            text-decoration-style: dashed;
+            text-underline-offset: 4px;
+            transition: all 0.2s ease;
+        }
+
+        a:hover {
+            color: #ffffff;
+            text-decoration-style: solid;
+        }
+
+        .music-controls a { margin-right: 10px; }
+
+        #ascii-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8em;
+            color: var(--prompt-color);
+            margin-bottom: 0.5em;
+            user-select: none;
+        }
+
+        #ascii-bar {
+            cursor: pointer;
+            color: var(--text-color);
+            letter-spacing: 1px;
+        }
+
+        #ascii-visualizer {
+            font-size: 0.9em;
+            color: var(--text-color);
+            display: none;
+            letter-spacing: 2px;
+            margin-top: 0.5em; 
+        }
+
+        #info-box {
+            display: none;
+            font-size: 0.9em; 
+            color: var(--prompt-color);
+            margin-top: 0.5em;
+            line-height: 1.5; 
+        }
+    </style>
+</head>
+<body>
+
+<div id="star-container"></div>
+
+<div class="player-container">
+    <p><strong>exec ./play_bgm.sh</strong></p>
+    
+    <audio id="bg-audio"></audio>
+    
+    <div id="music-ui">
+        <p style="font-size: 0.8em; color: var(--prompt-color); margin-bottom: 0.8em;">
+            now playing: <br>
+            <span id="track-title" style="color: var(--text-color);">loading...</span>
+        </p>
+
+        <p class="music-controls" style="margin-bottom: 0.5em;">
+            <a href="#" id="music-prev">[&lt;&lt;]</a>
+            <a href="#" id="music-toggle">[play]</a>
+            <a href="#" id="music-next">[&gt;&gt;]</a>
+            <a href="#" id="music-rand">[rand]</a>
+        </p>
+        
+        <div id="ascii-progress-container">
+            <span id="time-current">0:00</span>
+            <span id="ascii-bar">[--------------------]</span>
+            <span id="time-total">0:00</span>
+        </div>
+
+        <p id="ascii-visualizer">▃▅██▆▄▂</p>
+    </div>
+
+    <p style="margin-top: 1.5em; margin-bottom: 0;">
+        <a href="#" id="music-info">[info +]</a>
+    </p>
+
+<pre id="info-box">
++---------------------------------------+
+| if you would like to have your own    |
+| music added to this player, send me   |
+| an email with the file (.flac         |
+| preferred) and the artist/title.      |
+| don't send anything you wouldn't want |
+| your mom listening to with you.       |
++---------------------------------------+</pre>
+<p><a href="index.html">[cd ..]</a></p>
+</div>
+
+<script src="playlist.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const starContainer = document.getElementById('star-container');
+        for (let i = 0; i < 75; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            let size = Math.random() * 2 + 1; 
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.animationDuration = (Math.random() * 4 + 2) + 's';
+            star.style.animationDelay = (Math.random() * 5) + 's';
+            starContainer.appendChild(star);
+        }
+
+        // Setup playlist dynamically from playlist.js
+        const rawPlaylist = sharedPlaylist;
+        const playlist = rawPlaylist.map(item => {
+            if (typeof item === 'string') {
+                let fileName = item.split('/').pop(); 
+                let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName; 
+                let decodedName = decodeURIComponent(nameWithoutExt); 
+                let cleanTitle = decodedName.replace(/^\d+[\.\-]\s*/, '').replace(/_/g, ' '); 
+                return { src: item, title: cleanTitle };
+            }
+            return item;
+        });
+
+        let currentTrackIndex = Math.floor(Math.random() * playlist.length);
+        
+        const audio = document.getElementById('bg-audio');
+        const toggleBtn = document.getElementById('music-toggle');
+        const prevBtn = document.getElementById('music-prev');
+        const nextBtn = document.getElementById('music-next');
+        const randBtn = document.getElementById('music-rand'); 
+        const infoBtn = document.getElementById('music-info');
+        const infoBox = document.getElementById('info-box');
+        const trackTitleDisplay = document.getElementById('track-title');
+        
+        const timeCurrent = document.getElementById('time-current');
+        const timeTotal = document.getElementById('time-total');
+        const asciiBar = document.getElementById('ascii-bar');
+        const visualizer = document.getElementById('ascii-visualizer');
+        
+        const barLength = 20; 
+        const fillChar = '█';
+        const emptyChar = '-';
+        const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+        let vizInterval;
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return mins + ":" + (secs < 10 ? "0" : "") + secs;
+        }
+
+        function animateVisualizer() {
+            let vizText = '';
+            for(let i = 0; i < 12; i++) {
+                vizText += bars[Math.floor(Math.random() * bars.length)];
+            }
+            visualizer.innerText = vizText;
+        }
+
+        function updateAsciiBar(percent) {
+            let fillCount = Math.floor(percent * barLength);
+            fillCount = Math.max(0, Math.min(barLength, fillCount));
+            let emptyCount = barLength - fillCount;
+            asciiBar.innerText = '[' + fillChar.repeat(fillCount) + emptyChar.repeat(emptyCount) + ']';
+        }
+
+        function loadTrack(index) {
+            audio.src = playlist[index].src;
+            trackTitleDisplay.innerHTML = `${playlist[index].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${index + 1}/${playlist.length}]</span>`;
+            updateAsciiBar(0);
+            timeCurrent.innerText = "0:00";
+            timeTotal.innerText = "0:00";
+        }
+
+        function playAudio() {
+            audio.play().then(() => {
+                toggleBtn.innerText = '[pause]';
+                visualizer.style.display = 'block';
+                clearInterval(vizInterval);
+                animateVisualizer(); 
+                vizInterval = setInterval(animateVisualizer, 120);
+            }).catch(error => console.error("Audio playback failed:", error));
+        }
+
+        function pauseAudio() {
+            audio.pause();
+            toggleBtn.innerText = '[play]';
+            visualizer.style.display = 'none';
+            clearInterval(vizInterval);
+        }
+
+        function nextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (toggleBtn.innerText === '[pause]') playAudio();
+        }
+
+        function prevTrack() {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (toggleBtn.innerText === '[pause]') playAudio();
+        }
+
+        function playRandomTrack() {
+            if (playlist.length > 1) {
+                let newIndex;
+                do {
+                    newIndex = Math.floor(Math.random() * playlist.length);
+                } while (newIndex === currentTrackIndex); 
+                currentTrackIndex = newIndex;
+            }
+            loadTrack(currentTrackIndex);
+            if (toggleBtn.innerText === '[pause]') playAudio();
+        }
+
+        loadTrack(currentTrackIndex);
+
+        toggleBtn.addEventListener('click', e => { e.preventDefault(); audio.paused ? playAudio() : pauseAudio(); });
+        nextBtn.addEventListener('click', e => { e.preventDefault(); nextTrack(); });
+        prevBtn.addEventListener('click', e => { e.preventDefault(); prevTrack(); });
+        randBtn.addEventListener('click', e => { e.preventDefault(); playRandomTrack(); });
+        
+        infoBtn.addEventListener('click', e => {
+            e.preventDefault();
+            if (infoBox.style.display === 'none') {
+                infoBox.style.display = 'block';
+                infoBtn.innerText = '[info -]';
+            } else {
+                infoBox.style.display = 'none';
+                infoBtn.innerText = '[info +]';
+            }
+        });
+
+        asciiBar.addEventListener('click', e => {
+            if (audio.duration) {
+                const rect = asciiBar.getBoundingClientRect();
+                let clickX = e.clientX - rect.left;
+                let percent = Math.max(0, Math.min(1, clickX / rect.width));
+                audio.currentTime = percent * audio.duration;
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                updateAsciiBar(audio.currentTime / audio.duration);
+                timeCurrent.innerText = formatTime(audio.currentTime);
+            }
+        });
+        audio.addEventListener('ended', nextTrack);
+    });
+</script>
+</body>
+</html>

@@ -1,4 +1,0 @@
-AuthType Basic
-AuthName "Please sign in."
-AuthUserFile /.htpasswd
-require user crhs

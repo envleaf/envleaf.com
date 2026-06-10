@@ -28,7 +28,6 @@
             overflow-x: hidden;
         }
 
-        /* Pure, crisp stars. No glow, no scaling. */
         .star {
             position: fixed;
             background-color: #ffffff;
@@ -75,7 +74,6 @@
             margin: 2em 0;
         }
 
-        /* Links with pure text formatting, no glow */
         a {
             color: #ffffff;
             text-decoration: underline;
@@ -178,7 +176,7 @@
 
         <p><strong>ls ~/contact/</strong></p>
         <table>
-            <tr>
+            <tbody><tr>
                 <td><a href="https://matrix.to/#/@envleaf:unredacted.org">matrix</a></td>
                 <td>@envleaf:unredacted.org</td>
             </tr>
@@ -194,11 +192,11 @@
                 <td><a href="contact.html">more_opts</a></td>
                 <td>other contact methods</td>
             </tr>
-        </table>
+        </tbody></table>
 
         <p><strong>ls ~/elsewhere/</strong></p>
         <table>
-            <tr>
+            <tbody><tr>
                 <td><a href="https://bsky.app/profile/envleaf.com">bluesky</a></td>
                 <td>microblogging</td>
             </tr>
@@ -206,15 +204,15 @@
                 <td><a href="https://steamcommunity.com/id/envleaf/">steam</a></td>
                 <td>gaming profile</td>
             </tr>
-        </table>
+        </tbody></table>
 
         <p><strong>ls ~/misc/</strong></p>
         <table>
-            <tr>
+            <tbody><tr>
                 <td><a href="public_key.asc">public_key.asc</a></td>
                 <td>download pgp key</td>
             </tr>
-        </table>
+        </tbody></table>
     </div>
 
     <div class="sidebar">
@@ -254,10 +252,10 @@
         <p style="margin-top: 1.5em; margin-bottom: 0;">
             <a href="#" id="music-info">[info +]</a>
             <a href="#" id="music-hide" style="margin-left: 10px;">[hide]</a>
+            <a href="player.html" style="margin-left: 10px;">[expand]</a>
         </p>
 
-<pre id="info-box">
-+---------------------------------------+
+<pre id="info-box">+---------------------------------------+
 | if you would like to have your own    |
 | music added to this player, send me   |
 | an email with the file (.flac         |
@@ -269,10 +267,12 @@
     </div>
 </div>
 
+<script src="playlist.js"></script>
+
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         
-        // --- Star Generation (Reverted to pure crisp text/pixels) ---
+        // --- Star Generation ---
         const starContainer = document.getElementById('star-container');
         const numStars = 75;
 
@@ -281,11 +281,9 @@
             star.className = 'star';
             star.style.top = Math.random() * 100 + 'vh';
             star.style.left = Math.random() * 100 + 'vw';
-            
             let size = Math.random() * 2 + 1; 
             star.style.width = size + 'px';
             star.style.height = size + 'px';
-            
             star.style.animationDuration = (Math.random() * 4 + 2) + 's';
             star.style.animationDelay = (Math.random() * 5) + 's';
             starContainer.appendChild(star);
@@ -298,7 +296,6 @@
 
         function fetchNeko() {
             nekoImg.style.opacity = '0.5'; 
-            
             fetch('https://nekos.best/api/v2/neko')
                 .then(response => response.json())
                 .then(data => {
@@ -329,19 +326,18 @@
             }
         });
 
-        // --- meow add music playlist .ogg here but convert with ffmpeg ---
-        const playlist = [
-            { src: 'bgm/1.ogg', title: 'still woozy - goodie bag' },
-            { src: 'bgm/2.ogg', title: 'modjo - lady' },
-            { src: 'bgm/3.ogg', title: 'brakence - introvert' },
-            { src: 'bgm/4.ogg', title: 'lovejoy - sex sells' },
-            { src: 'bgm/5.ogg', title: 'aim vision - have you seen the moon tonight?' },
-            { src: 'bgm/6.ogg', title: 'skylerzap - floating in silence' },
-            { src: 'bgm/7.ogg', title: 'hkmori - anybody can find love (except you)' },
-            { src: 'bgm/8.ogg', title: '100 gecs - stupid horse' },
-            { src: 'bgm/9.ogg', title: '100 gecs - ringtone' },
-            { src: 'bgm/10.ogg', title: '100 gecs - frog on the floor' }
-        ];
+        // Setup playlist dynamically from playlist.js
+        const rawPlaylist = sharedPlaylist;
+        const playlist = rawPlaylist.map(item => {
+            if (typeof item === 'string') {
+                let fileName = item.split('/').pop(); 
+                let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName; 
+                let decodedName = decodeURIComponent(nameWithoutExt); 
+                let cleanTitle = decodedName.replace(/^\d+[\.\-]\s*/, '').replace(/_/g, ' '); 
+                return { src: item, title: cleanTitle };
+            }
+            return item;
+        });
 
         let currentTrackIndex = Math.floor(Math.random() * playlist.length);
         
@@ -364,7 +360,6 @@
         const barLength = 20; 
         const fillChar = '█';
         const emptyChar = '-';
-        
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
         let vizInterval;
 
@@ -392,7 +387,7 @@
 
         function loadTrack(index) {
             audio.src = playlist[index].src;
-            trackTitleDisplay.innerText = playlist[index].title;
+            trackTitleDisplay.innerHTML = `${playlist[index].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${index + 1}/${playlist.length}]</span>`;
             updateAsciiBar(0);
             timeCurrent.innerText = "0:00";
             timeTotal.innerText = "0:00";
@@ -401,7 +396,6 @@
         function playAudio() {
             audio.play().then(() => {
                 toggleBtn.innerText = '[pause]';
-                // Only show visualizer if the music player itself isn't hidden
                 if (musicUi.style.display !== 'none') {
                     visualizer.style.display = 'block';
                 }
@@ -424,17 +418,13 @@
         function nextTrack() {
             currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
             loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') {
-                playAudio();
-            }
+            if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
         function prevTrack() {
             currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
             loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') {
-                playAudio();
-            }
+            if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
         function playRandomTrack() {
@@ -443,26 +433,17 @@
                 do {
                     newIndex = Math.floor(Math.random() * playlist.length);
                 } while (newIndex === currentTrackIndex); 
-                
                 currentTrackIndex = newIndex;
             }
-            
             loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') {
-                playAudio();
-            }
+            if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
         loadTrack(currentTrackIndex);
 
-        // --- UI Event Listeners ---
         toggleBtn.addEventListener('click', function(e) {
             e.preventDefault(); 
-            if (audio.paused) {
-                playAudio();
-            } else {
-                pauseAudio();
-            }
+            audio.paused ? playAudio() : pauseAudio();
         });
 
         nextBtn.addEventListener('click', function(e) {
@@ -496,7 +477,6 @@
             if (musicUi.style.display === 'none') {
                 musicUi.style.display = 'block';
                 musicHideBtn.innerText = '[hide]';
-                // Restore visualizer if audio is playing
                 if (!audio.paused) visualizer.style.display = 'block';
             } else {
                 musicUi.style.display = 'none';
@@ -509,25 +489,18 @@
             if (audio.duration) {
                 const rect = asciiBar.getBoundingClientRect();
                 let clickX = e.clientX - rect.left;
-                let percent = clickX / rect.width;
-                percent = Math.max(0, Math.min(1, percent));
+                let percent = Math.max(0, Math.min(1, clickX / rect.width));
                 audio.currentTime = percent * audio.duration;
             }
         });
 
-        // --- Audio Context Listeners ---
-        audio.addEventListener('loadedmetadata', () => {
-            timeTotal.innerText = formatTime(audio.duration);
-        });
-
+        audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
         audio.addEventListener('timeupdate', () => {
             if (audio.duration) {
-                let percent = audio.currentTime / audio.duration;
-                updateAsciiBar(percent);
+                updateAsciiBar(audio.currentTime / audio.duration);
                 timeCurrent.innerText = formatTime(audio.currentTime);
             }
         });
-
         audio.addEventListener('ended', nextTrack);
     });
 </script>
