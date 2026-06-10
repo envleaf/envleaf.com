@@ -1,4 +1,4 @@
-const sharedPlaylist = [
+const Playlist = [
     { src: 'bgm/1.ogg', title: 'still woozy - goodie bag' },
     { src: 'bgm/2.ogg', title: 'modjo - lady' },
     { src: 'bgm/3.ogg', title: 'brakence - introvert' },

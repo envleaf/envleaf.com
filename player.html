@@ -210,7 +210,7 @@
             starContainer.appendChild(star);
         }
 
-        const rawPlaylist = sharedPlaylist;
+        const rawPlaylist = Playlist;
         const playlist = rawPlaylist.map(item => {
             if (typeof item === 'string') {
                 let fileName = item.split('/').pop(); 

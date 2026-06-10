@@ -270,7 +270,7 @@
     </div>
 </div>
 
-<script src="playlist.js"></script>
+<script src="indexPlaylist.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
@@ -330,7 +330,7 @@
         });
 
         // Setup playlist dynamically from playlist.js
-        const rawPlaylist = sharedPlaylist;
+        const rawPlaylist = indexPlaylist;
         const playlist = rawPlaylist.map(item => {
             if (typeof item === 'string') {
                 let fileName = item.split('/').pop(); 
