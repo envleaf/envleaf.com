@@ -12,5 +12,8 @@ const Playlist = [
     { src: 'https://audio.envleaf.com/11.ogg', title: 'malcom todd - earrings' },
     { src: 'https://audio.envleaf.com/12.ogg', title: 'joji - yeah right' },
     { src: 'https://audio.envleaf.com/13.ogg', title: 'steve lacy - n side' },
-    { src: 'https://audio.envleaf.com/14.ogg', title: 'cosmo pyke - chronic sunshine' }
+    { src: 'https://audio.envleaf.com/14.ogg', title: 'cosmo pyke - chronic sunshine' },
+    { src: 'https://audio.envleaf.com/15.ogg', title: 'steve lacy - bad habit' },
+    { src: 'https://audio.envleaf.com/16.ogg', title: 'post malone - white iverson' },
+    { src: 'https://audio.envleaf.com/17.ogg', title: 'post malone - congratulations' }
 ];
