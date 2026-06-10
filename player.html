@@ -118,6 +118,23 @@
             pointer-events: none;
         }
 
+        @keyframes maxTripAnim {
+            0%   { filter: hue-rotate(0deg) contrast(200%) saturate(200%); transform: scale(1) rotate(0deg); }
+            25%  { filter: hue-rotate(90deg) contrast(300%) saturate(300%); transform: scale(1.02) rotate(1deg) skewX(2deg); }
+            50%  { filter: hue-rotate(180deg) contrast(150%) saturate(400%); transform: scale(0.98) rotate(-1deg) skewY(-2deg); }
+            75%  { filter: hue-rotate(270deg) contrast(400%) saturate(300%); transform: scale(1.05) rotate(2deg) skewX(-2deg); }
+            100% { filter: hue-rotate(360deg) contrast(200%) saturate(200%); transform: scale(1) rotate(0deg); }
+        }
+        body.max-trip-mode {
+            animation: maxTripAnim 0.2s infinite alternate ease-in-out !important;
+        }
+        body.max-trip-mode #ascii-bg {
+            opacity: 0.8 !important;
+            animation: maxTripAnim 0.1s infinite !important;
+            color: #ffffff !important;
+            font-weight: bold;
+        }
+
         /* --- Custom Cursor --- */
         body.custom-cursor, body.custom-cursor * {
             cursor: none !important;
@@ -127,7 +144,7 @@
             pointer-events: none;
             z-index: 999999;
             color: #ffffff;
-            font-size: 1.2rem;
+            font-size: 1.5rem;
             transform: translate(-50%, -50%);
             display: none;
             mix-blend-mode: difference;
@@ -194,14 +211,14 @@
             grid-column: 1 / -1; 
             border: 1px dashed var(--prompt-color);
             padding: 20px;
-            background: rgba(0,0,0,0.4);
+            background: rgba(0,0,0,0.6);
         }
         body.sway-mode .menu-box {
             display: block !important;
             border: 1px dashed var(--prompt-color);
             padding: 15px;
-            background: rgba(0,0,0,0.4);
-            height: 300px; /* Uniform tile height */
+            background: rgba(0,0,0,0.6);
+            height: 300px; 
             margin-top: 0;
             overflow-y: auto;
         }
@@ -217,6 +234,20 @@
             padding: 10px 15px;
             border-bottom: 1px dashed var(--prompt-color);
             z-index: 10;
+        }
+
+        /* --- Keybind Modal --- */
+        #keybind-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid var(--prompt-color);
+            padding: 30px;
+            z-index: 10000;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
         }
 
         .player-container {
@@ -314,8 +345,32 @@
 <div id="star-container"></div>
 <div id="scp-overlay"></div>
 <p id="scp-text" class="focus-hide">[press left click to blink]</p>
-<div id="custom-cursor-el">+</div>
+<div id="custom-cursor-el" style="left: -100px; top: -100px;">+</div>
 <div id="clock-display" class="focus-hide"></div>
+
+<div id="keybind-modal" class="focus-hide">
+<pre style="margin: 0; color: var(--text-color);">
++-- system keybinds --------------------+
+|                                       |
+|  [Space]   play/pause                 |
+|  [Arrows]  skip back/forward          |
+|  [R]       restart track              |
+|  [Shift+R] random track               |
+|  [-, =]    volume down/up             |
+|  [7, 8]    seek -5s / +5s             |
+|                                       |
+|  [0]       toggle focus mode          |
+|  [1]       toggle visualizer          |
+|  [2]       toggle 24hr clock          |
+|  [3]       open track goto            |
+|  [4]       toggle audio mute          |
+|  [5]       toggle custom cursor       |
+|  [6]       toggle deckmode (sway)     |
+|                                       |
+|  [Esc]     close all menus/modals     |
+|  [/]       toggle this menu           |
++---------------------------------------+</pre>
+</div>
 
 <div class="player-container">
     <audio id="audio-envshare"></audio>
@@ -360,22 +415,21 @@
 
 <pre id="info-box" class="menu-box focus-hide">
 +---------------------------------------+
-| shortcuts:                            |
-|   space : play/pause                  |
-|   arrows: skip back/forward           |
-|   r     : random track                |
-|   -, =  : volume down/up              |
+|this is a simple audio player based on | 
+|numerical tracks. you can check the    |
+|[index] to see all track name and      |
+|numbers, and use [goto] to play that   |
+|track. Note that many tracks are simply|
+|audio files that have been submitted to|
+|me, and as such should not be          |
+|representative of myself.              |
 |                                       |
-| special toggles:                      |
-|   1 : visualizer   2 : 24hr clock     |
-|   3 : track goto   4 : mute audio     |
-|   5 : cursor style 6 : swaymode dash  |
-|   7 : seek -5s     8 : seek +5s       |
+|press [/] anywhere for keybind list.   |
 |                                       |
-| local mode:                           |
-|   local files are entirely private    |
-|   and run purely in your browser's    |
-|   RAM. they clear on page refresh.    |
+|local mode:                            |
+|  local files are entirely private and |
+|  run purely in your browser's RAM.    |
+|  they will clear on page refresh.     |
 +---------------------------------------+</pre>
 
 <pre id="index-box" class="menu-box scrollable focus-hide"></pre>
@@ -415,7 +469,8 @@
 <div id="fx-box" class="menu-box focus-hide">
 <pre style="margin: 0;">+-- special ----------------------------+</pre>
     <p style="margin-top: 0.5em; margin-bottom: 1em; line-height: 2;">
-        <a href="#" class="fx-toggle" data-fx="kawaii" style="text-decoration: none;">[ ] kawaii overload</a>
+        <a href="#" class="fx-toggle" data-fx="kawaii" style="text-decoration: none;">[ ] kawaii overload</a><br>
+        <a href="#" class="fx-toggle" data-fx="maxTrip" style="text-decoration: none; color: #ff5555;">[ ] max trip (LAG WARNING)</a>
     </p>
 <div id="standard-fx">
 <pre style="margin: 0;">+-- visual effects ---------------------+</pre>
@@ -434,6 +489,8 @@
         <a href="#" class="fx-toggle" data-fx="invert" style="text-decoration: none;">[ ] invert colors</a><br>
         <br>
         <a href="#" class="fx-toggle" data-fx="bg-plasma" style="text-decoration: none;">[x] plasma bg</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-wave" style="text-decoration: none;">[ ] wave bg</a><br>
+        <a href="#" class="fx-toggle" data-fx="bg-snow" style="text-decoration: none;">[ ] snow bg</a><br>
         <a href="#" class="fx-toggle" data-fx="bg-matrix" style="text-decoration: none;">[ ] matrix bg</a><br>
         <a href="#" class="fx-toggle" data-fx="bg-static" style="text-decoration: none;">[ ] static bg</a><br>
         <a href="#" class="fx-toggle" data-fx="bg-none" style="text-decoration: none;">[ ] no bg</a>
@@ -443,11 +500,11 @@
 
     <hr class="section-line focus-hide">
     
-    <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;" class="focus-hide">
-        <a href="index.html">[cd ..]</a>
-        <a href="#" id="mode-toggle">[mode: envshare]</a>
+    <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;">
+        <a href="index.html" class="focus-hide">[cd ..]</a>
+        <a href="#" id="mode-toggle" class="focus-hide">[mode: envshare]</a>
         <a href="#" id="music-focus">[focus]</a>
-        <a href="#" id="music-reset">[reset]</a>
+        <a href="#" id="music-reset" class="focus-hide">[reset]</a>
     </p>
     
     <input type="file" id="local-file-input" accept="audio/*" multiple style="display: none;">
@@ -486,7 +543,7 @@
         setInterval(updateClock, 1000);
 
         // --- Custom Cursor Engine ---
-        let isCursorVisible = false;
+        let isCursorVisible = true;
         const customCursor = document.getElementById('custom-cursor-el');
         document.addEventListener('mousemove', e => {
             if(isCursorVisible) {
@@ -512,7 +569,7 @@
             while ((node = walker.nextNode())) {
                 let parentTag = node.parentElement ? node.parentElement.tagName : '';
                 if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(parentTag)) continue;
-                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #search-results, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text, #clock-display, #custom-cursor-el')) continue;
+                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #search-results, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text, #clock-display, #custom-cursor-el, #keybind-modal')) continue;
                 
                 if (node.nodeValue.trim() !== "") originalTextNodes.set(node, node.nodeValue);
             }
@@ -540,7 +597,7 @@
 
         // --- Visual FX State Manager ---
         const asciiBg = document.getElementById('ascii-bg');
-        const fxState = { kawaii: false, theme: 'default', rgb: false, crt: false, invert: false, bg: 'plasma' };
+        const fxState = { kawaii: false, maxTrip: false, theme: 'default', rgb: false, crt: false, invert: false, bg: 'plasma' };
         let charOverride = null; 
         let isSway = false; 
         let isScpMode = false;
@@ -549,6 +606,7 @@
             let isK = fxState.kawaii || isUwu;
 
             document.querySelector('[data-fx="kawaii"]').innerText = isK ? uwuText('[x] kawaii overload') : uwuText('[ ] kawaii overload');
+            document.querySelector('[data-fx="maxTrip"]').innerText = fxState.maxTrip ? uwuText('[x] max trip (LAG WARNING)') : uwuText('[ ] max trip (LAG WARNING)');
             
             const stdFx = document.getElementById('standard-fx');
             if(stdFx) {
@@ -556,7 +614,7 @@
                 stdFx.style.pointerEvents = isK ? 'none' : 'auto';
             }
 
-            document.querySelectorAll('.fx-toggle:not([data-fx="kawaii"])').forEach(btn => {
+            document.querySelectorAll('.fx-toggle:not([data-fx="kawaii"]):not([data-fx="maxTrip"])').forEach(btn => {
                 let fx = btn.getAttribute('data-fx');
                 let isActive = false;
                 if (fx.startsWith('theme-')) isActive = (fxState.theme === fx.replace('theme-', ''));
@@ -567,28 +625,24 @@
                 btn.innerText = isActive ? uwuText(`[x]${text}`) : uwuText(`[ ]${text}`);
             });
 
+            let bodyClasses = [];
+            if (document.body.classList.contains('focus-mode')) bodyClasses.push('focus-mode');
+            if (isSway) bodyClasses.push('sway-mode');
+            if (isScpMode) bodyClasses.push('scp-mode');
+            if (isCursorVisible) bodyClasses.push('custom-cursor');
+            if (isClockVisible) bodyClasses.push('clock-mode');
+            if (fxState.maxTrip) bodyClasses.push('max-trip-mode');
+
             if (isK) {
                 document.documentElement.className = 'no-js theme-kawaii';
-                let kClasses = [];
-                if (document.body.classList.contains('focus-mode')) kClasses.push('focus-mode');
-                if (isSway) kClasses.push('sway-mode');
-                if (isScpMode) kClasses.push('scp-mode');
-                if (isCursorVisible) kClasses.push('custom-cursor');
-                if (isClockVisible) kClasses.push('clock-mode');
-                document.body.className = kClasses.join(' ');
+                document.body.className = bodyClasses.join(' ');
             } else {
                 document.documentElement.className = 'no-js';
                 if (fxState.theme !== 'default') document.documentElement.classList.add(`theme-${fxState.theme}`);
                 document.documentElement.classList.toggle('invert-mode', fxState.invert);
 
-                let bodyClasses = [];
-                if (document.body.classList.contains('focus-mode')) bodyClasses.push('focus-mode');
                 if (fxState.rgb) bodyClasses.push('rgb-mode');
                 if (fxState.crt) bodyClasses.push('crt-mode');
-                if (isSway) bodyClasses.push('sway-mode');
-                if (isScpMode) bodyClasses.push('scp-mode');
-                if (isCursorVisible) bodyClasses.push('custom-cursor');
-                if (isClockVisible) bodyClasses.push('clock-mode');
                 document.body.className = bodyClasses.join(' ');
             }
 
@@ -611,6 +665,7 @@
                         toggleUwuDom();
                     }
                 }
+                else if (fx === 'maxTrip') fxState.maxTrip = !fxState.maxTrip;
                 else if (fx.startsWith('theme-')) fxState.theme = fx.replace('theme-', '');
                 else if (fx.startsWith('bg-')) fxState.bg = fx.replace('bg-', '');
                 else fxState[fx] = !fxState[fx];
@@ -662,6 +717,28 @@
                 }
                 bgTime += 0.05;
             } 
+            else if (fxState.bg === 'wave') {
+                for (let y = 0; y < rows; y++) {
+                    for (let x = 0; x < cols; x++) {
+                        let cy = y * 0.3, cx = x * 0.1;
+                        let v = Math.sin(cx + bgTime) + Math.cos(cy);
+                        str += v > 0.5 ? (charOverride ? charOverride[1] : "~") : (charOverride ? charOverride[0] : " ");
+                    }
+                    str += "\n";
+                }
+                bgTime += 0.1;
+            }
+            else if (fxState.bg === 'snow') {
+                if (matrixCols.length !== cols) matrixCols = Array(cols).fill(0).map(() => Math.random() * rows);
+                let grid = Array(rows).fill("").map(() => Array(cols).fill(" "));
+                for (let x = 0; x < cols; x++) {
+                    matrixCols[x] += Math.random() * 0.2 + 0.1;
+                    if (matrixCols[x] > rows) matrixCols[x] = 0;
+                    let y = Math.floor(matrixCols[x]);
+                    if (y >= 0 && y < rows) grid[y][x] = charOverride ? charOverride[2] : "*";
+                }
+                str = grid.map(row => row.join("")).join("\n");
+            }
             else if (fxState.bg === 'static') {
                 for(let i = 0; i < rows * cols; i++) {
                     str += staticChars[Math.floor(Math.random() * staticChars.length)];
@@ -1437,7 +1514,18 @@
         let secretBuffer = "";
         document.addEventListener('keydown', e => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                document.getElementById('keybind-modal').style.display = 'none';
+                if (!isSway) {
+                    document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
+                    document.querySelectorAll('.menu-toggle').forEach(btn => btn.innerText = uwuText(btn.innerText.replace('-', '+')));
+                }
+                return;
+            }
+
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
 
             if (e.key && e.key.length === 1) {
                 secretBuffer += e.key.toLowerCase();
@@ -1488,7 +1576,16 @@
                     break;
                 case 'KeyR':
                     e.preventDefault();
-                    playRandomTrack();
+                    if (e.shiftKey) {
+                        playRandomTrack();
+                    } else {
+                        audio.currentTime = 0;
+                    }
+                    break;
+                case 'Slash':
+                    e.preventDefault();
+                    let modal = document.getElementById('keybind-modal');
+                    modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
                     break;
                 case 'Minus':
                 case 'NumpadSubtract':
@@ -1500,6 +1597,10 @@
                     e.preventDefault();
                     setVolume(audio.volume + 0.1);
                     break;
+                case 'Digit0':
+                    e.preventDefault();
+                    focusBtn.click();
+                    break;
                 case 'Digit1':
                     e.preventDefault();
                     isVizForcedOff = !isVizForcedOff;
@@ -1509,7 +1610,7 @@
                     e.preventDefault();
                     isClockVisible = !isClockVisible;
                     updateClock();
-                    updateFxUI(); // refreshes body classes
+                    updateFxUI(); 
                     break;
                 case 'Digit3':
                     e.preventDefault();
@@ -1549,6 +1650,7 @@
 
         // --- Boot ---
         loadState();
+        updateFxUI(); // Applies cursor and visualizer defaults initially
         renderGlobalIndex();
         renderCustomPlaylistIndex();
         updateClock();
