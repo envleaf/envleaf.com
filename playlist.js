@@ -11,5 +11,6 @@ const Playlist = [
     { src: 'bgm/10.ogg', title: '100 gecs - frog on the floor' },
     { src: 'bgm/11.ogg', title: 'malcom todd - earrings' },
     { src: 'bgm/12.ogg', title: 'joji - yeah right' },
-    { src: 'bgm/13.ogg', title: 'steve lacy - n side' }
+    { src: 'bgm/13.ogg', title: 'steve lacy - n side' },
+    { src: 'bgm/14.ogg', title: 'cosmo pyke - chronic sunshine' }
 ];
