@@ -26,6 +26,11 @@
         html.theme-amber { --text-color: #ffb000; --prompt-color: #aa7700; }
         html.theme-green { --text-color: #55ff55; --prompt-color: #22aa22; }
         html.theme-cyan { --text-color: #55ffff; --prompt-color: #00aaaa; }
+        html.theme-red { --text-color: #ff5555; --prompt-color: #aa2222; }
+        html.theme-blue { --text-color: #5555ff; --prompt-color: #2222aa; }
+        html.theme-magenta { --text-color: #ff55ff; --prompt-color: #aa22aa; }
+        html.theme-yellow { --text-color: #ffff55; --prompt-color: #aaaa22; }
+
         html.theme-kawaii { 
             --bg-color: #1a0a13 !important; 
             --text-color: #ff99cc !important; 
@@ -142,6 +147,29 @@
             background: rgba(0,0,0,0.5);
         }
 
+        /* SCP-173 Engine */
+        #scp-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #000;
+            z-index: 99999;
+            display: none;
+            pointer-events: none;
+        }
+        body.scp-mode.blinking #scp-overlay { display: block; }
+        #scp-text {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff5555;
+            font-weight: bold;
+            z-index: 99998;
+            display: none;
+            pointer-events: none;
+        }
+        body.scp-mode #scp-text { display: block; }
+
         .player-container {
             width: 100%;
             max-width: 440px;
@@ -185,7 +213,6 @@
             letter-spacing: 2px;
             margin-top: 0.5em; 
             display: none;
-            min-height: 1.6em;
         }
 
         .menu-box {
@@ -236,9 +263,12 @@
 
 <div id="ascii-bg"></div>
 <div id="star-container"></div>
+<div id="scp-overlay"></div>
+<p id="scp-text" class="focus-hide">[press left click to blink]</p>
 
 <div class="player-container">
-    <audio id="bg-audio"></audio>
+    <audio id="audio-envshare"></audio>
+    <audio id="audio-local"></audio>
     
     <div id="music-ui">
         <p style="font-size: 0.8em; color: var(--prompt-color); margin-bottom: 0.8em;">
@@ -262,7 +292,7 @@
             <span id="vol-bar">[|||||.....]</span>
         </div>
 
-        <p id="ascii-visualizer">▃▅██▆▄▂</p>
+        <p id="ascii-visualizer"></p>
         <p style="font-size: 0.7em; color: var(--prompt-color); margin-top: -0.5em;" id="playlist-status-text" class="focus-hide"></p>
     </div>
 
@@ -319,6 +349,7 @@
 
 <div id="eq-box" class="menu-box focus-hide">
 <pre style="margin: 0;">+-- audio equalizer --------------------+</pre>
+<pre style="margin: 0; font-size: 0.8em; color: #555;">(applies to local files only)</pre>
     <p style="margin-top: 0.5em; margin-bottom: 0; line-height: 2;">
         bass:   <a href="#" class="eq-btn" data-eq="bass" data-dir="-1">[&lt;]</a> <span id="eq-bass-bar">[|||||.....]</span> <a href="#" class="eq-btn" data-eq="bass" data-dir="1">[&gt;]</a><br>
         mid:    <a href="#" class="eq-btn" data-eq="mid" data-dir="-1">[&lt;]</a> <span id="eq-mid-bar">[|||||.....]</span> <a href="#" class="eq-btn" data-eq="mid" data-dir="1">[&gt;]</a><br>
@@ -338,6 +369,10 @@
         <a href="#" class="fx-toggle" data-fx="theme-amber" style="text-decoration: none;">[ ] amber phosphor</a><br>
         <a href="#" class="fx-toggle" data-fx="theme-green" style="text-decoration: none;">[ ] hacker green</a><br>
         <a href="#" class="fx-toggle" data-fx="theme-cyan" style="text-decoration: none;">[ ] cyanide</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-red" style="text-decoration: none;">[ ] red diode</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-blue" style="text-decoration: none;">[ ] deep blue</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-magenta" style="text-decoration: none;">[ ] magenta</a><br>
+        <a href="#" class="fx-toggle" data-fx="theme-yellow" style="text-decoration: none;">[ ] yellow</a><br>
         <br>
         <a href="#" class="fx-toggle" data-fx="rgb" style="text-decoration: none;">[ ] rgb hue shift</a><br>
         <a href="#" class="fx-toggle" data-fx="crt" style="text-decoration: none;">[ ] crt scanlines</a><br>
@@ -357,6 +392,7 @@
         <a href="index.html" class="focus-hide">[cd ..]</a>
         <a href="#" id="mode-toggle" class="focus-hide">[mode: envshare]</a>
         <a href="#" id="music-focus">[focus]</a>
+        <a href="#" id="music-reset" class="focus-hide">[reset]</a>
     </p>
     
     <input type="file" id="local-file-input" accept="audio/*" multiple style="display: none;">
@@ -399,7 +435,7 @@
             while ((node = walker.nextNode())) {
                 let parentTag = node.parentElement ? node.parentElement.tagName : '';
                 if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(parentTag)) continue;
-                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar')) continue;
+                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text')) continue;
                 
                 if (node.nodeValue.trim() !== "") originalTextNodes.set(node, node.nodeValue);
             }
@@ -410,7 +446,6 @@
             originalTextNodes.forEach((origText, node) => {
                 node.nodeValue = uwuText(origText);
             });
-            // Re-render dynamic text blocks
             renderGlobalIndex();
             renderCustomPlaylistIndex();
             updateFxUI();
@@ -418,12 +453,19 @@
             loadTrack(currentCustomIndex);
             updateAsciiBar(audio.currentTime / Math.max(1, audio.duration));
             setVolume(audio.volume);
+            if (resetBtn.innerText.includes('suwe') || resetBtn.innerText.includes('sure')) {
+                resetBtn.innerText = uwuText('[sure?]');
+            } else {
+                resetBtn.innerText = uwuText('[reset]');
+            }
         }
 
         // --- Visual FX State Manager ---
         const asciiBg = document.getElementById('ascii-bg');
         const fxState = { kawaii: false, theme: 'default', rgb: false, crt: false, invert: false, bg: 'plasma' };
         let charOverride = null; 
+        let isSway = false; 
+        let isScpMode = false;
 
         function updateFxUI() {
             let isK = fxState.kawaii || isUwu;
@@ -449,7 +491,11 @@
 
             if (isK) {
                 document.documentElement.className = 'no-js theme-kawaii';
-                document.body.className = document.body.classList.contains('focus-mode') ? 'focus-mode' : '';
+                let kClasses = [];
+                if (document.body.classList.contains('focus-mode')) kClasses.push('focus-mode');
+                if (isSway) kClasses.push('sway-mode');
+                if (isScpMode) kClasses.push('scp-mode');
+                document.body.className = kClasses.join(' ');
             } else {
                 document.documentElement.className = 'no-js';
                 if (fxState.theme !== 'default') document.documentElement.classList.add(`theme-${fxState.theme}`);
@@ -459,7 +505,8 @@
                 if (document.body.classList.contains('focus-mode')) bodyClasses.push('focus-mode');
                 if (fxState.rgb) bodyClasses.push('rgb-mode');
                 if (fxState.crt) bodyClasses.push('crt-mode');
-                if (charOverride !== null) bodyClasses.push('sway-mode');
+                if (isSway) bodyClasses.push('sway-mode');
+                if (isScpMode) bodyClasses.push('scp-mode');
                 document.body.className = bodyClasses.join(' ');
             }
 
@@ -587,13 +634,17 @@
         let isCustomMode = env_IsCustom;
 
         // --- DOM Elements ---
-        const audio = document.getElementById('bg-audio');
+        const audioEnv = document.getElementById('audio-envshare');
+        const audioLoc = document.getElementById('audio-local');
+        let audio = audioEnv; 
+
         const toggleBtn = document.getElementById('music-toggle');
         const prevBtn = document.getElementById('music-prev');
         const nextBtn = document.getElementById('music-next');
         const randBtn = document.getElementById('music-rand'); 
         const gotoBtn = document.getElementById('music-goto');
         const focusBtn = document.getElementById('music-focus');
+        const resetBtn = document.getElementById('music-reset');
         
         const modeToggleBtn = document.getElementById('mode-toggle');
         const addFilesBtn = document.getElementById('music-add-local');
@@ -612,11 +663,11 @@
         
         const barLength = 20; 
         const volLength = 10;
+        const vizLength = 40; 
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
         
-        // --- Web Audio API (Hybrid Visualizer & EQ) ---
-        let audioCtx, analyser, dataArray, source;
-        let bassFilter, midFilter, trebleFilter;
+        // --- Web Audio API (EQ restricted to Local Mode) ---
+        let audioCtx, bassFilter, midFilter, trebleFilter;
         let vizInterval;
         const eqState = { bass: 0, mid: 0, treble: 0 };
 
@@ -624,9 +675,7 @@
             if (audioCtx) return; 
             try {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                analyser = audioCtx.createAnalyser();
-                analyser.fftSize = 64; 
-
+                
                 bassFilter = audioCtx.createBiquadFilter();
                 bassFilter.type = "lowshelf";
                 bassFilter.frequency.value = 250;
@@ -640,14 +689,11 @@
                 trebleFilter.type = "highshelf";
                 trebleFilter.frequency.value = 4000;
 
-                source = audioCtx.createMediaElementSource(audio);
+                let source = audioCtx.createMediaElementSource(audioLoc);
                 source.connect(bassFilter);
                 bassFilter.connect(midFilter);
                 midFilter.connect(trebleFilter);
-                trebleFilter.connect(analyser);
-                analyser.connect(audioCtx.destination);
-                
-                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                trebleFilter.connect(audioCtx.destination);
 
                 bassFilter.gain.value = eqState.bass;
                 midFilter.gain.value = eqState.mid;
@@ -657,29 +703,14 @@
             }
         }
 
-        function drawVisualizer() {
-            if (audio.paused) return;
-            if (analyser) analyser.getByteFrequencyData(dataArray);
-            let sum = analyser ? dataArray.reduce((a, b) => a + b, 0) : 0;
-            
+        // --- Pure ASCII Visualizer ---
+        function animateVisualizer() {
             let vizText = '';
-            let cFill = (fxState.kawaii || isUwu) ? '♥' : '█';
-
-            if (sum > 0) {
-                const step = Math.floor(dataArray.length / 12); 
-                for(let i = 0; i < 12; i++) {
-                    let bucketSum = 0;
-                    for(let j = 0; j < step; j++) bucketSum += dataArray[(i * step) + j];
-                    let avg = bucketSum / step;
-                    let barIdx = Math.floor((avg / 255) * 7); 
-                    vizText += bars[Math.max(0, Math.min(7, barIdx))];
-                }
-                if(fxState.kawaii || isUwu) vizText = vizText.replace(/█/g, cFill).replace(/▇/g, cFill).replace(/▆/g, cFill);
-            } else {
-                for(let i = 0; i < 12; i++) {
-                    let char = bars[Math.floor(Math.random() * bars.length)];
-                    vizText += (fxState.kawaii || isUwu) && char.trim() ? cFill : char;
-                }
+            for(let i = 0; i < vizLength; i++) {
+                vizText += bars[Math.floor(Math.random() * bars.length)];
+            }
+            if(fxState.kawaii || isUwu) {
+                vizText = vizText.replace(/█/g, '♥').replace(/▇/g, '♥').replace(/▆/g, '♥').replace(/▅/g, '♥');
             }
             visualizer.innerText = vizText;
         }
@@ -688,7 +719,7 @@
         function updateEqUI() {
             ['bass', 'mid', 'treble'].forEach(band => {
                 let val = eqState[band];
-                let fill = Math.floor((val + 15) / 3); // -15 to +15 => 0 to 10
+                let fill = Math.floor((val + 15) / 3); 
                 fill = Math.max(0, Math.min(10, fill));
                 
                 let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
@@ -779,12 +810,15 @@
 
         // --- Volume Logic ---
         function setVolume(val) {
-            audio.volume = Math.max(0, Math.min(1, val));
-            let fillCount = Math.round(audio.volume * volLength);
+            let v = Math.max(0, Math.min(1, val));
+            audioEnv.volume = v;
+            audioLoc.volume = v;
+            
+            let fillCount = Math.round(v * volLength);
             let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
             let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '.';
             volBar.innerText = '[' + cFill.repeat(fillCount) + cEmpty.repeat(volLength - fillCount) + ']';
-            localStorage.setItem('env_vol', audio.volume);
+            localStorage.setItem('env_vol', v);
         }
 
         // --- Memory (Local Storage) ---
@@ -891,17 +925,19 @@
         function playAudio() {
             if (activePlaylist.length === 0) return;
             
-            initAudioAPI();
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            if (playerMode === 'local') {
+                initAudioAPI();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            }
 
             audio.play().then(() => {
                 toggleBtn.innerText = uwuText('[pause]');
                 if (!document.body.classList.contains('focus-mode')) {
-                    visualizer.style.display = 'inline-block';
+                    visualizer.style.display = 'block';
                 }
                 clearInterval(vizInterval);
-                drawVisualizer(); 
-                vizInterval = setInterval(drawVisualizer, 100);
+                animateVisualizer(); 
+                vizInterval = setInterval(animateVisualizer, 120);
             }).catch(error => {
                 console.error("Audio playback failed:", error);
                 trackTitleDisplay.innerText = uwuText("Error loading audio file");
@@ -1016,11 +1052,13 @@
 
             if (playerMode === 'envshare') {
                 playerMode = 'local';
+                audio = audioLoc;
                 modeToggleBtn.innerText = uwuText('[mode: local]');
                 addFilesBtn.style.display = 'inline-block';
                 statusText.innerText = loc_IsCustom ? uwuText(">> custom playlist active") : "";
             } else {
                 playerMode = 'envshare';
+                audio = audioEnv;
                 modeToggleBtn.innerText = uwuText('[mode: envshare]');
                 addFilesBtn.style.display = 'none';
                 statusText.innerText = env_IsCustom ? uwuText(">> custom playlist active") : "";
@@ -1107,7 +1145,11 @@
         }
 
         // --- UI Listeners ---
-        toggleBtn.addEventListener('click', e => { e.preventDefault(); audio.paused ? playAudio() : pauseAudio(); });
+        toggleBtn.addEventListener('click', e => { 
+            e.preventDefault(); 
+            if (isScpMode) return;
+            audio.paused ? playAudio() : pauseAudio(); 
+        });
         nextBtn.addEventListener('click', e => { e.preventDefault(); nextTrack(); });
         prevBtn.addEventListener('click', e => { e.preventDefault(); prevTrack(); });
         randBtn.addEventListener('click', e => { e.preventDefault(); playRandomTrack(); });
@@ -1138,6 +1180,22 @@
                 document.querySelectorAll('.menu-toggle').forEach(btn => btn.innerText = uwuText(btn.innerText.replace('-', '+')));
             } else {
                 focusBtn.innerText = uwuText('[focus]');
+            }
+        });
+
+        // Reset Listener
+        let resetTimer = null;
+        resetBtn.addEventListener('click', e => {
+            e.preventDefault();
+            if (resetBtn.innerText.includes('sure') || resetBtn.innerText.includes('suwe')) {
+                localStorage.clear();
+                window.location.reload();
+            } else {
+                resetBtn.innerText = uwuText('[sure?]');
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => {
+                    resetBtn.innerText = uwuText('[reset]');
+                }, 3000);
             }
         });
 
@@ -1186,16 +1244,42 @@
             });
         });
 
-        // --- Audio Time Listeners ---
-        audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
-        audio.addEventListener('timeupdate', () => {
-            if (audio.duration) {
-                updateAsciiBar(audio.currentTime / audio.duration);
-                timeCurrent.innerText = formatTime(audio.currentTime);
-                updateLyricsScroll();
-            }
+        // --- Dual Audio Sync Listeners ---
+        [audioEnv, audioLoc].forEach(aud => {
+            aud.addEventListener('loadedmetadata', (e) => {
+                if (e.target !== audio) return; 
+                timeTotal.innerText = formatTime(audio.duration);
+            });
+            aud.addEventListener('timeupdate', (e) => {
+                if (e.target !== audio) return;
+                if (audio.duration) {
+                    updateAsciiBar(audio.currentTime / audio.duration);
+                    timeCurrent.innerText = formatTime(audio.currentTime);
+                    updateLyricsScroll();
+                }
+            });
+            aud.addEventListener('ended', (e) => {
+                if (e.target !== audio) return;
+                nextTrack();
+            });
         });
-        audio.addEventListener('ended', nextTrack);
+
+        // --- SCP-173 BLINK LISTENER ---
+        const handleBlinkEnd = (e) => {
+            if (!isScpMode) return;
+            if (e.type === 'blur' || e.button === 0) {
+                document.body.classList.remove('blinking');
+                pauseAudio();
+            }
+        };
+
+        window.addEventListener('mousedown', e => {
+            if (!isScpMode || e.button !== 0) return;
+            document.body.classList.add('blinking');
+            if (activePlaylist.length > 0) playAudio();
+        });
+        window.addEventListener('mouseup', handleBlinkEnd);
+        window.addEventListener('blur', handleBlinkEnd);
 
         // --- Secret Keylogger & Keybinds ---
         let secretBuffer = "";
@@ -1205,7 +1289,7 @@
 
             if (e.key && e.key.length === 1) {
                 secretBuffer += e.key.toLowerCase();
-                if (secretBuffer.length > 4) secretBuffer = secretBuffer.slice(-4);
+                if (secretBuffer.length > 6) secretBuffer = secretBuffer.slice(-6);
                 
                 if (secretBuffer.endsWith("rgb")) {
                     fxState.rgb = !fxState.rgb;
@@ -1223,15 +1307,27 @@
                     document.body.classList.add('rmrf-mode');
                     setTimeout(() => { document.body.innerHTML = "<p style='color: #ff5555'>bash: /bin/rm: Permission denied... just kidding.<br><br>[SYSTEM HALTED]</p>"; }, 2000);
                 } else if (secretBuffer.endsWith("sway")) {
-                    charOverride = null;
-                    document.body.classList.toggle('sway-mode');
+                    charOverride = null; 
+                    isSway = !isSway;
                     updateFxUI();
+                } else if (secretBuffer.endsWith("scp173")) {
+                    isScpMode = !isScpMode;
+                    if (isScpMode) {
+                        document.body.classList.add('scp-mode');
+                        pauseAudio();
+                    } else {
+                        document.body.classList.remove('scp-mode');
+                        document.body.classList.remove('blinking');
+                    }
+                    updateFxUI();
+                    secretBuffer = "";
                 }
             }
 
             switch(e.code) {
                 case 'Space':
                     e.preventDefault(); 
+                    if (isScpMode) break;
                     if (activePlaylist.length > 0) audio.paused ? playAudio() : pauseAudio();
                     break;
                 case 'ArrowRight':
