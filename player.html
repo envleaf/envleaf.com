@@ -96,7 +96,7 @@
             color: var(--text-color);
             letter-spacing: 2px;
             margin-top: 0.5em; 
-            display: inline-block;
+            display: none;
             min-height: 1.6em;
         }
 
@@ -149,7 +149,7 @@
             display: none !important;
         }
         body.focus-mode #action-row {
-            margin-top: 0.5em; /* Tighten up the layout when focused */
+            margin-top: 0.5em; 
         }
     </style>
 </head>
@@ -160,7 +160,7 @@
 <div class="player-container">
     <p class="focus-hide"><strong>exec ./envshare.sh</strong></p>
     
-    <audio id="bg-audio" crossorigin="anonymous"></audio>
+    <audio id="bg-audio"></audio>
     
     <div id="music-ui">
         <p style="font-size: 0.8em; color: var(--prompt-color); margin-bottom: 0.8em;">
@@ -182,17 +182,15 @@
             <span id="time-total">0:00</span>
         </div>
 
-        <p id="ascii-visualizer" class="focus-hide">------------</p>
+        <p id="ascii-visualizer" class="focus-hide">▃▅██▆▄▂</p>
         <p style="font-size: 0.7em; color: var(--prompt-color); margin-top: -0.5em;" id="playlist-status-text" class="focus-hide"></p>
     </div>
 
-    <p style="margin-top: 1.5em; margin-bottom: 0;" id="action-row">
-        <span class="focus-hide">
-            <a href="#" id="music-info" class="menu-toggle" data-target="info-box">[info +]</a>
-            <a href="#" id="music-index" class="menu-toggle" data-target="index-box" style="margin-left: 10px;">[index +]</a>
-            <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box" style="margin-left: 10px;">[playlist +]</a>
-        </span>
-        <a href="#" id="music-focus" style="margin-left: 10px;">[focus]</a>
+    <p style="margin-top: 1.5em; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;" id="action-row">
+        <a href="#" id="music-info" class="menu-toggle focus-hide" data-target="info-box">[info +]</a>
+        <a href="#" id="music-index" class="menu-toggle focus-hide" data-target="index-box">[index +]</a>
+        <a href="#" id="music-playlist" class="menu-toggle focus-hide" data-target="playlist-box">[playlist +]</a>
+        <a href="#" id="music-focus">[focus]</a>
     </p>
 
 <pre id="info-box" class="menu-box focus-hide">
@@ -296,47 +294,13 @@
         const fillChar = '█';
         const emptyChar = '-';
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+        let vizInterval;
 
-        // --- Web Audio API (Real Visualizer) ---
-        let audioCtx, analyser, dataArray, source;
-        let isVisualizerRunning = false;
-
-        function initAudioAPI() {
-            if (audioCtx) return; 
-            try {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                analyser = audioCtx.createAnalyser();
-                analyser.fftSize = 64; 
-                source = audioCtx.createMediaElementSource(audio);
-                source.connect(analyser);
-                analyser.connect(audioCtx.destination);
-                dataArray = new Uint8Array(analyser.frequencyBinCount);
-            } catch (e) {
-                console.warn("Web Audio API failed to init:", e);
-            }
-        }
-
-        function drawVisualizer() {
-            if (!analyser || audio.paused) {
-                visualizer.innerText = emptyChar.repeat(12);
-                isVisualizerRunning = false;
-                return;
-            }
-            isVisualizerRunning = true;
-            requestAnimationFrame(drawVisualizer);
-            
-            analyser.getByteFrequencyData(dataArray);
+        // --- Fake ASCII Visualizer ---
+        function animateVisualizer() {
             let vizText = '';
-            const step = Math.floor(dataArray.length / 12); 
-            
             for(let i = 0; i < 12; i++) {
-                let sum = 0;
-                for(let j = 0; j < step; j++) {
-                    sum += dataArray[(i * step) + j];
-                }
-                let avg = sum / step;
-                let barIdx = Math.floor((avg / 255) * 7); 
-                vizText += bars[Math.max(0, Math.min(7, barIdx))];
+                vizText += bars[Math.floor(Math.random() * bars.length)];
             }
             visualizer.innerText = vizText;
         }
@@ -411,21 +375,25 @@
         }
 
         function playAudio() {
-            initAudioAPI(); 
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-
             audio.play().then(() => {
                 toggleBtn.innerText = '[pause]';
-                if (!isVisualizerRunning) drawVisualizer();
+                if (!document.body.classList.contains('focus-mode')) {
+                    visualizer.style.display = 'inline-block';
+                }
+                clearInterval(vizInterval);
+                animateVisualizer(); 
+                vizInterval = setInterval(animateVisualizer, 120);
             }).catch(error => {
                 console.error("Audio playback failed:", error);
-                trackTitleDisplay.innerText = "Error loading audio file (CORS issue?)";
+                trackTitleDisplay.innerText = "Error loading audio file";
             });
         }
 
         function pauseAudio() {
             audio.pause();
             toggleBtn.innerText = '[play]';
+            visualizer.style.display = 'none';
+            clearInterval(vizInterval);
             localStorage.setItem('env_time', audio.currentTime); 
         }
 
@@ -545,6 +513,8 @@
                 document.getElementById('music-playlist').innerText = '[playlist +]';
             } else {
                 focusBtn.innerText = '[focus]';
+                // Bring visualizer back immediately if audio is playing when unfocusing
+                if (!audio.paused) visualizer.style.display = 'inline-block';
             }
         });
 
