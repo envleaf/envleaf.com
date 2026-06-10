@@ -9,5 +9,7 @@ const sharedPlaylist = [
     { src: 'bgm/8.ogg', title: '100 gecs - stupid horse' },
     { src: 'bgm/9.ogg', title: '100 gecs - ringtone' },
     { src: 'bgm/10.ogg', title: '100 gecs - frog on the floor' },
-    { src: 'bgm/11.ogg', title: 'malcom todd - earrings' }
+    { src: 'bgm/11.ogg', title: 'malcom todd - earrings' },
+    { src: 'bgm/12.ogg', title: 'joji - yeah right' },
+    { src: 'bgm/13.ogg', title: 'steve lacy - n side' }
 ];
