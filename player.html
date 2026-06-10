@@ -94,12 +94,13 @@
         #ascii-visualizer {
             font-size: 0.9em;
             color: var(--text-color);
-            display: none;
             letter-spacing: 2px;
             margin-top: 0.5em; 
+            display: inline-block;
+            min-height: 1.6em;
         }
 
-        #info-box, #index-box {
+        .menu-box {
             display: none;
             font-size: 0.9em; 
             color: var(--prompt-color);
@@ -107,18 +108,33 @@
             line-height: 1.5; 
         }
 
-        /* Minimalist scrollbar for the index */
-        #index-box {
+        /* Minimalist scrollbar */
+        .menu-box.scrollable {
             max-height: 250px;
             overflow-y: auto;
             overflow-x: hidden;
         }
-        #index-box::-webkit-scrollbar {
+        .menu-box::-webkit-scrollbar {
             width: 6px;
         }
-        #index-box::-webkit-scrollbar-thumb {
+        .menu-box::-webkit-scrollbar-thumb {
             background: var(--prompt-color);
             border-radius: 4px;
+        }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed var(--prompt-color);
+            color: var(--text-color);
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1em;
+            outline: none;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        input[type="text"]:focus {
+            border-bottom: 1px solid var(--text-color);
         }
 
         hr.section-line {
@@ -127,6 +143,14 @@
             margin: 2em 0;
             width: 100%;
         }
+
+        /* --- Focus Mode Styles --- */
+        body.focus-mode .focus-hide {
+            display: none !important;
+        }
+        body.focus-mode #action-row {
+            margin-top: 0.5em; /* Tighten up the layout when focused */
+        }
     </style>
 </head>
 <body>
@@ -134,9 +158,9 @@
 <div id="star-container"></div>
 
 <div class="player-container">
-    <p><strong>exec ./envshare.sh</strong></p>
+    <p class="focus-hide"><strong>exec ./envshare.sh</strong></p>
     
-    <audio id="bg-audio"></audio>
+    <audio id="bg-audio" crossorigin="anonymous"></audio>
     
     <div id="music-ui">
         <p style="font-size: 0.8em; color: var(--prompt-color); margin-bottom: 0.8em;">
@@ -148,25 +172,30 @@
             <a href="#" id="music-prev">[&lt;&lt;]</a>
             <a href="#" id="music-toggle">[play]</a>
             <a href="#" id="music-next">[&gt;&gt;]</a>
-            <a href="#" id="music-rand">[rand]</a>
-            <a href="#" id="music-goto">[goto]</a>
+            <a href="#" id="music-rand" class="focus-hide">[rand]</a>
+            <a href="#" id="music-goto" class="focus-hide">[goto]</a>
         </p>
         
-        <div id="ascii-progress-container">
+        <div id="ascii-progress-container" class="focus-hide">
             <span id="time-current">0:00</span>
             <span id="ascii-bar">[--------------------]</span>
             <span id="time-total">0:00</span>
         </div>
 
-        <p id="ascii-visualizer">▃▅██▆▄▂</p>
+        <p id="ascii-visualizer" class="focus-hide">------------</p>
+        <p style="font-size: 0.7em; color: var(--prompt-color); margin-top: -0.5em;" id="playlist-status-text" class="focus-hide"></p>
     </div>
 
-    <p style="margin-top: 1.5em; margin-bottom: 0;">
-        <a href="#" id="music-info">[info +]</a>
-        <a href="#" id="music-index" style="margin-left: 10px;">[index +]</a>
+    <p style="margin-top: 1.5em; margin-bottom: 0;" id="action-row">
+        <span class="focus-hide">
+            <a href="#" id="music-info" class="menu-toggle" data-target="info-box">[info +]</a>
+            <a href="#" id="music-index" class="menu-toggle" data-target="index-box" style="margin-left: 10px;">[index +]</a>
+            <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box" style="margin-left: 10px;">[playlist +]</a>
+        </span>
+        <a href="#" id="music-focus" style="margin-left: 10px;">[focus]</a>
     </p>
 
-<pre id="info-box">
+<pre id="info-box" class="menu-box focus-hide">
 +---------------------------------------+
 |this is a simple audio player based on | 
 |numerical tracks. you can check the    |
@@ -177,6 +206,9 @@
 |me, and as such should not be          |
 |representative of myself.              |
 |                                       |
+|shortcuts: space(play/pause),          |
+|arrows(skip), r(random)                |
+|                                       |
 |if you would like to have your own     |
 | music added to this player, send me   |
 | an email with the file (.flac         |
@@ -185,10 +217,22 @@
 | your mom listening to with you.       |
 +---------------------------------------+</pre>
 
-<pre id="index-box"></pre>
+<pre id="index-box" class="menu-box scrollable focus-hide"></pre>
 
-    <hr class="section-line">
-    <p><a href="index.html">[cd ..]</a></p>
+<div id="playlist-box" class="menu-box scrollable focus-hide">
+<pre style="margin: 0;">
++-- custom playlist builder ------------+
+| input tracks (e.g. 1,5,9,10-17)       |</pre>
+    <input type="text" id="playlist-input" placeholder="enter tracks here..." spellcheck="false" autocomplete="off">
+    <p style="margin-top: 0.5em; margin-bottom: 0;">
+        <a href="#" id="playlist-load">[load]</a>
+        <a href="#" id="playlist-clear" style="margin-left: 10px;">[clear]</a>
+    </p>
+    <pre id="custom-index-box" style="margin-top: 1em; margin-bottom: 0;"></pre>
+</div>
+
+    <hr class="section-line focus-hide">
+    <p class="focus-hide"><a href="index.html">[cd ..]</a></p>
 </div>
 
 <script src="playlist.js"></script>
@@ -196,6 +240,7 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         
+        // --- Star Generation ---
         const starContainer = document.getElementById('star-container');
         for (let i = 0; i < 75; i++) {
             let star = document.createElement('div');
@@ -210,8 +255,9 @@
             starContainer.appendChild(star);
         }
 
-        const rawPlaylist = Playlist;
-        const playlist = rawPlaylist.map(item => {
+        // --- Core Data ---
+        const rawPlaylist = typeof sharedPlaylist !== 'undefined' ? sharedPlaylist : Playlist; 
+        const globalPlaylist = rawPlaylist.map(item => {
             if (typeof item === 'string') {
                 let fileName = item.split('/').pop(); 
                 let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName; 
@@ -222,14 +268,18 @@
             return item;
         });
 
-        let currentTrackIndex = Math.floor(Math.random() * playlist.length);
-        
+        // --- State Management ---
+        let activePlaylistIndices = Array.from({length: globalPlaylist.length}, (_, i) => i); 
+        let currentCustomIndex = 0; 
+        let isCustomMode = false;
+
         const audio = document.getElementById('bg-audio');
         const toggleBtn = document.getElementById('music-toggle');
         const prevBtn = document.getElementById('music-prev');
         const nextBtn = document.getElementById('music-next');
         const randBtn = document.getElementById('music-rand'); 
         const gotoBtn = document.getElementById('music-goto');
+        const focusBtn = document.getElementById('music-focus');
         const infoBtn = document.getElementById('music-info');
         const indexBtn = document.getElementById('music-index');
         const infoBox = document.getElementById('info-box');
@@ -240,39 +290,103 @@
         const timeTotal = document.getElementById('time-total');
         const asciiBar = document.getElementById('ascii-bar');
         const visualizer = document.getElementById('ascii-visualizer');
+        const statusText = document.getElementById('playlist-status-text');
         
         const barLength = 20; 
         const fillChar = '█';
         const emptyChar = '-';
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
-        let vizInterval;
 
-        // --- Generate ASCII Index Box Dynamically ---
-        let indexStr = "+-- global index -----------------------+\n";
-        playlist.forEach((track, i) => {
-            let num = String(i + 1).padStart(2, '0');
-            let line = `| ${num}. ${track.title}`;
-            if (line.length > 39) {
-                line = line.substring(0, 36) + "...";
+        // --- Web Audio API (Real Visualizer) ---
+        let audioCtx, analyser, dataArray, source;
+        let isVisualizerRunning = false;
+
+        function initAudioAPI() {
+            if (audioCtx) return; 
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64; 
+                source = audioCtx.createMediaElementSource(audio);
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+            } catch (e) {
+                console.warn("Web Audio API failed to init:", e);
             }
-            indexStr += line.padEnd(40, " ") + "|\n";
-        });
-        indexStr += "+---------------------------------------+";
-        indexBox.innerText = indexStr;
+        }
 
+        function drawVisualizer() {
+            if (!analyser || audio.paused) {
+                visualizer.innerText = emptyChar.repeat(12);
+                isVisualizerRunning = false;
+                return;
+            }
+            isVisualizerRunning = true;
+            requestAnimationFrame(drawVisualizer);
+            
+            analyser.getByteFrequencyData(dataArray);
+            let vizText = '';
+            const step = Math.floor(dataArray.length / 12); 
+            
+            for(let i = 0; i < 12; i++) {
+                let sum = 0;
+                for(let j = 0; j < step; j++) {
+                    sum += dataArray[(i * step) + j];
+                }
+                let avg = sum / step;
+                let barIdx = Math.floor((avg / 255) * 7); 
+                vizText += bars[Math.max(0, Math.min(7, barIdx))];
+            }
+            visualizer.innerText = vizText;
+        }
+
+        // --- Memory (Local Storage) ---
+        function saveState() {
+            localStorage.setItem('env_track', currentCustomIndex);
+            localStorage.setItem('env_custom_mode', isCustomMode);
+            localStorage.setItem('env_custom_list', JSON.stringify(activePlaylistIndices));
+        }
+
+        function loadState() {
+            const savedCustomMode = localStorage.getItem('env_custom_mode');
+            const savedList = localStorage.getItem('env_custom_list');
+            const savedTrack = localStorage.getItem('env_track');
+            const savedTime = localStorage.getItem('env_time');
+
+            if (savedCustomMode === 'true' && savedList) {
+                isCustomMode = true;
+                activePlaylistIndices = JSON.parse(savedList);
+                statusText.innerText = ">> custom playlist active";
+            }
+
+            if (savedTrack !== null) {
+                currentCustomIndex = parseInt(savedTrack, 10);
+                if (currentCustomIndex >= activePlaylistIndices.length) currentCustomIndex = 0;
+            } else {
+                currentCustomIndex = Math.floor(Math.random() * activePlaylistIndices.length);
+            }
+
+            loadTrack(currentCustomIndex);
+
+            if (savedTime !== null) {
+                audio.addEventListener('loadedmetadata', function setTimeOnce() {
+                    audio.currentTime = parseFloat(savedTime);
+                    audio.removeEventListener('loadedmetadata', setTimeOnce);
+                });
+            }
+        }
+
+        setInterval(() => {
+            if (!audio.paused) localStorage.setItem('env_time', audio.currentTime);
+        }, 5000); 
+
+        // --- Player Logic ---
         function formatTime(seconds) {
             if (isNaN(seconds)) return "0:00";
             const mins = Math.floor(seconds / 60);
             const secs = Math.floor(seconds % 60);
             return mins + ":" + (secs < 10 ? "0" : "") + secs;
-        }
-
-        function animateVisualizer() {
-            let vizText = '';
-            for(let i = 0; i < 12; i++) {
-                vizText += bars[Math.floor(Math.random() * bars.length)];
-            }
-            visualizer.innerText = vizText;
         }
 
         function updateAsciiBar(percent) {
@@ -282,57 +396,119 @@
             asciiBar.innerText = '[' + fillChar.repeat(fillCount) + emptyChar.repeat(emptyCount) + ']';
         }
 
-        function loadTrack(index) {
-            audio.src = playlist[index].src;
-            trackTitleDisplay.innerHTML = `${playlist[index].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${index + 1}/${playlist.length}]</span>`;
+        function loadTrack(relativeIndex) {
+            let globalIndex = activePlaylistIndices[relativeIndex];
+            audio.src = globalPlaylist[globalIndex].src;
+            
+            let trackNumDisplay = relativeIndex + 1;
+            let totalDisplay = activePlaylistIndices.length;
+            trackTitleDisplay.innerHTML = `${globalPlaylist[globalIndex].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${trackNumDisplay}/${totalDisplay}]</span>`;
+            
             updateAsciiBar(0);
             timeCurrent.innerText = "0:00";
             timeTotal.innerText = "0:00";
+            saveState();
         }
 
         function playAudio() {
+            initAudioAPI(); 
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
             audio.play().then(() => {
                 toggleBtn.innerText = '[pause]';
-                visualizer.style.display = 'block';
-                clearInterval(vizInterval);
-                animateVisualizer(); 
-                vizInterval = setInterval(animateVisualizer, 120);
-            }).catch(error => console.error("Audio playback failed:", error));
+                if (!isVisualizerRunning) drawVisualizer();
+            }).catch(error => {
+                console.error("Audio playback failed:", error);
+                trackTitleDisplay.innerText = "Error loading audio file (CORS issue?)";
+            });
         }
 
         function pauseAudio() {
             audio.pause();
             toggleBtn.innerText = '[play]';
-            visualizer.style.display = 'none';
-            clearInterval(vizInterval);
+            localStorage.setItem('env_time', audio.currentTime); 
         }
 
         function nextTrack() {
-            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
-            loadTrack(currentTrackIndex);
+            currentCustomIndex = (currentCustomIndex + 1) % activePlaylistIndices.length;
+            loadTrack(currentCustomIndex);
             if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
         function prevTrack() {
-            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
-            loadTrack(currentTrackIndex);
+            currentCustomIndex = (currentCustomIndex - 1 + activePlaylistIndices.length) % activePlaylistIndices.length;
+            loadTrack(currentCustomIndex);
             if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
         function playRandomTrack() {
-            if (playlist.length > 1) {
+            if (activePlaylistIndices.length > 1) {
                 let newIndex;
                 do {
-                    newIndex = Math.floor(Math.random() * playlist.length);
-                } while (newIndex === currentTrackIndex); 
-                currentTrackIndex = newIndex;
+                    newIndex = Math.floor(Math.random() * activePlaylistIndices.length);
+                } while (newIndex === currentCustomIndex); 
+                currentCustomIndex = newIndex;
             }
-            loadTrack(currentTrackIndex);
+            loadTrack(currentCustomIndex);
             if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
-        loadTrack(currentTrackIndex);
+        // --- Custom Playlist Parser ---
+        function buildCustomPlaylist(inputStr) {
+            let res = new Set();
+            let parts = inputStr.split(',');
+            for (let p of parts) {
+                p = p.trim();
+                if (p.includes('-')) {
+                    let [s, e] = p.split('-');
+                    s = parseInt(s, 10); e = parseInt(e, 10);
+                    if (!isNaN(s) && !isNaN(e)) {
+                        let min = Math.min(s, e), max = Math.max(s, e);
+                        for (let i = min; i <= max; i++) {
+                            if (i >= 1 && i <= globalPlaylist.length) res.add(i - 1);
+                        }
+                    }
+                } else {
+                    let n = parseInt(p, 10);
+                    if (!isNaN(n) && n >= 1 && n <= globalPlaylist.length) res.add(n - 1);
+                }
+            }
+            
+            let finalArr = Array.from(res).sort((a,b) => a - b);
+            if (finalArr.length === 0) {
+                alert("invalid input or out of bounds.");
+                return false;
+            }
 
+            activePlaylistIndices = finalArr;
+            isCustomMode = true;
+            currentCustomIndex = 0; 
+            statusText.innerText = ">> custom playlist active";
+            loadTrack(currentCustomIndex);
+            if (toggleBtn.innerText === '[pause]') playAudio();
+            saveState();
+            renderCustomPlaylistIndex();
+            return true;
+        }
+
+        // --- Render the Dynamic Custom ASCII List ---
+        function renderCustomPlaylistIndex() {
+            let headerTitle = isCustomMode ? "custom playlist" : "global playlist";
+            let str = `+-- ${headerTitle} `.padEnd(40, "-") + "+\n";
+            
+            activePlaylistIndices.forEach((globalIdx, i) => {
+                let track = globalPlaylist[globalIdx];
+                let num = String(i + 1).padStart(2, '0');
+                let line = `| ${num}. ${track.title}`;
+                if (line.length > 39) line = line.substring(0, 36) + "...";
+                str += line.padEnd(40, " ") + "|\n";
+            });
+            
+            str += "+---------------------------------------+";
+            document.getElementById('custom-index-box').innerText = str;
+        }
+
+        // --- UI Interactions ---
         toggleBtn.addEventListener('click', e => { e.preventDefault(); audio.paused ? playAudio() : pauseAudio(); });
         nextBtn.addEventListener('click', e => { e.preventDefault(); nextTrack(); });
         prevBtn.addEventListener('click', e => { e.preventDefault(); prevTrack(); });
@@ -340,12 +516,13 @@
         
         gotoBtn.addEventListener('click', e => {
             e.preventDefault();
-            let input = prompt(`enter track number, 1-${playlist.length}`);
+            let msg = isCustomMode ? `enter custom list index, 1-${activePlaylistIndices.length}` : `enter track number, 1-${globalPlaylist.length}`;
+            let input = prompt(msg);
             if (input !== null && input.trim() !== "") {
                 let trackNum = parseInt(input, 10);
-                if (!isNaN(trackNum) && trackNum >= 1 && trackNum <= playlist.length) {
-                    currentTrackIndex = trackNum - 1;
-                    loadTrack(currentTrackIndex);
+                if (!isNaN(trackNum) && trackNum >= 1 && trackNum <= activePlaylistIndices.length) {
+                    currentCustomIndex = trackNum - 1;
+                    loadTrack(currentCustomIndex);
                     if (toggleBtn.innerText === '[pause]') playAudio();
                 } else {
                     alert("invalid track number.");
@@ -353,32 +530,21 @@
             }
         });
 
-        // --- Mutually Exclusive Toggles for Info and Index ---
-        infoBtn.addEventListener('click', e => {
+        // --- Focus Mode Toggle ---
+        focusBtn.addEventListener('click', e => {
             e.preventDefault();
-            if (infoBox.style.display === 'none' || infoBox.style.display === '') {
-                infoBox.style.display = 'block';
-                infoBtn.innerText = '[info -]';
-                // Close index box
-                indexBox.style.display = 'none';
-                indexBtn.innerText = '[index +]';
+            const body = document.body;
+            body.classList.toggle('focus-mode');
+            
+            if (body.classList.contains('focus-mode')) {
+                focusBtn.innerText = '[unfocus]';
+                // Force close any open menus to keep it clean
+                document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
+                document.getElementById('music-info').innerText = '[info +]';
+                document.getElementById('music-index').innerText = '[index +]';
+                document.getElementById('music-playlist').innerText = '[playlist +]';
             } else {
-                infoBox.style.display = 'none';
-                infoBtn.innerText = '[info +]';
-            }
-        });
-
-        indexBtn.addEventListener('click', e => {
-            e.preventDefault();
-            if (indexBox.style.display === 'none' || indexBox.style.display === '') {
-                indexBox.style.display = 'block';
-                indexBtn.innerText = '[index -]';
-                // Close info box
-                infoBox.style.display = 'none';
-                infoBtn.innerText = '[info +]';
-            } else {
-                indexBox.style.display = 'none';
-                indexBtn.innerText = '[index +]';
+                focusBtn.innerText = '[focus]';
             }
         });
 
@@ -391,6 +557,60 @@
             }
         });
 
+        // --- Playlist UI Interactions ---
+        const playlistInput = document.getElementById('playlist-input');
+        
+        document.getElementById('playlist-load').addEventListener('click', e => {
+            e.preventDefault();
+            if(playlistInput.value) buildCustomPlaylist(playlistInput.value);
+        });
+
+        document.getElementById('playlist-clear').addEventListener('click', e => {
+            e.preventDefault();
+            activePlaylistIndices = Array.from({length: globalPlaylist.length}, (_, i) => i);
+            isCustomMode = false;
+            playlistInput.value = '';
+            statusText.innerText = "";
+            currentCustomIndex = 0;
+            loadTrack(currentCustomIndex);
+            saveState();
+            renderCustomPlaylistIndex();
+            if (toggleBtn.innerText === '[pause]') playAudio();
+        });
+
+        // --- Mutually Exclusive Dropdowns ---
+        const menuToggles = document.querySelectorAll('.menu-toggle');
+        menuToggles.forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                let targetId = btn.getAttribute('data-target');
+                let targetBox = document.getElementById(targetId);
+                let isClosing = targetBox.style.display === 'block';
+
+                document.querySelectorAll('.menu-box').forEach(box => box.style.display = 'none');
+                document.getElementById('music-info').innerText = '[info +]';
+                document.getElementById('music-index').innerText = '[index +]';
+                document.getElementById('music-playlist').innerText = '[playlist +]';
+
+                if (!isClosing) {
+                    targetBox.style.display = 'block';
+                    btn.innerText = btn.innerText.replace('+', '-');
+                }
+            });
+        });
+
+        // Generate static Global Index Box
+        let globalIndexStr = "+-- global index -----------------------+\n";
+        globalPlaylist.forEach((track, i) => {
+            let num = String(i + 1).padStart(2, '0');
+            let line = `| ${num}. ${track.title}`;
+            if (line.length > 39) line = line.substring(0, 36) + "...";
+            globalIndexStr += line.padEnd(40, " ") + "|\n";
+        });
+        globalIndexStr += "+---------------------------------------+";
+        document.getElementById('index-box').innerText = globalIndexStr;
+
+        // --- Audio Listeners ---
         audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
         audio.addEventListener('timeupdate', () => {
             if (audio.duration) {
@@ -399,6 +619,34 @@
             }
         });
         audio.addEventListener('ended', nextTrack);
+
+        // --- Keyboard Shortcuts ---
+        document.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            switch(e.code) {
+                case 'Space':
+                    e.preventDefault(); 
+                    audio.paused ? playAudio() : pauseAudio();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    nextTrack();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    prevTrack();
+                    break;
+                case 'KeyR':
+                    e.preventDefault();
+                    playRandomTrack();
+                    break;
+            }
+        });
+
+        // --- Boot ---
+        loadState();
+        renderCustomPlaylistIndex();
     });
 </script>
 </body>
