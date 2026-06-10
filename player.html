@@ -106,6 +106,13 @@
             margin-top: 0.5em;
             line-height: 1.5; 
         }
+
+        hr.section-line {
+            border: 0;
+            border-bottom: 1px dashed var(--prompt-color);
+            margin: 2em 0;
+            width: 100%;
+        }
     </style>
 </head>
 <body>
@@ -152,7 +159,10 @@
 | don't send anything you wouldn't want |
 | your mom listening to with you.       |
 +---------------------------------------+</pre>
-<p><a href="index.html">[cd ..]</a></p>
+
+    <hr class="section-line">
+    <p><a href="index.html">[cd ..]</a></p>
+
 </div>
 
 <script src="playlist.js"></script>
@@ -174,7 +184,6 @@
             starContainer.appendChild(star);
         }
 
-        // Setup playlist dynamically from playlist.js
         const rawPlaylist = sharedPlaylist;
         const playlist = rawPlaylist.map(item => {
             if (typeof item === 'string') {
