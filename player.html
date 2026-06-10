@@ -118,6 +118,33 @@
             pointer-events: none;
         }
 
+        /* --- Custom Cursor --- */
+        body.custom-cursor, body.custom-cursor * {
+            cursor: none !important;
+        }
+        #custom-cursor-el {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999999;
+            color: #ffffff;
+            font-size: 1.2rem;
+            transform: translate(-50%, -50%);
+            display: none;
+            mix-blend-mode: difference;
+        }
+        body.custom-cursor #custom-cursor-el { display: block; }
+
+        /* --- Custom Clock --- */
+        #clock-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: var(--prompt-color);
+            z-index: 100;
+            display: none;
+        }
+        body.clock-mode #clock-display { display: block; }
+
         /* --- Easter Eggs --- */
         @keyframes rmrfDrop {
             0% { transform: translateY(0) rotate(0deg); opacity: 1; }
@@ -126,25 +153,6 @@
         body.rmrf-mode .player-container {
             animation: rmrfDrop 2s forwards;
             pointer-events: none;
-        }
-
-        body.sway-mode {
-            align-items: flex-start;
-            padding-top: 5vh;
-        }
-        body.sway-mode .player-container {
-            max-width: 90vw;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        body.sway-mode .menu-box {
-            display: block !important;
-            flex: 1;
-            min-width: 300px;
-            border: 1px dashed var(--prompt-color);
-            padding: 15px;
-            background: rgba(0,0,0,0.5);
         }
 
         /* SCP-173 Engine */
@@ -169,6 +177,47 @@
             pointer-events: none;
         }
         body.scp-mode #scp-text { display: block; }
+
+        /* --- Tiling Window Manager (Swaymode) --- */
+        body.sway-mode {
+            align-items: flex-start;
+            padding-top: 5vh;
+        }
+        body.sway-mode .player-container {
+            max-width: 95vw;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 15px;
+            align-items: stretch;
+        }
+        body.sway-mode #music-ui {
+            grid-column: 1 / -1; 
+            border: 1px dashed var(--prompt-color);
+            padding: 20px;
+            background: rgba(0,0,0,0.4);
+        }
+        body.sway-mode .menu-box {
+            display: block !important;
+            border: 1px dashed var(--prompt-color);
+            padding: 15px;
+            background: rgba(0,0,0,0.4);
+            height: 300px; /* Uniform tile height */
+            margin-top: 0;
+            overflow-y: auto;
+        }
+        body.sway-mode #action-row, 
+        body.sway-mode hr.section-line {
+            display: none !important;
+        }
+        body.sway-mode .menu-box > pre:first-child {
+            position: sticky;
+            top: -15px;
+            background: var(--bg-color);
+            margin: -15px -15px 10px -15px;
+            padding: 10px 15px;
+            border-bottom: 1px dashed var(--prompt-color);
+            z-index: 10;
+        }
 
         .player-container {
             width: 100%;
@@ -265,6 +314,8 @@
 <div id="star-container"></div>
 <div id="scp-overlay"></div>
 <p id="scp-text" class="focus-hide">[press left click to blink]</p>
+<div id="custom-cursor-el">+</div>
+<div id="clock-display" class="focus-hide"></div>
 
 <div class="player-container">
     <audio id="audio-envshare"></audio>
@@ -309,26 +360,22 @@
 
 <pre id="info-box" class="menu-box focus-hide">
 +---------------------------------------+
-|this is a simple audio player based on | 
-|numerical tracks. you can check the    |
-|[index] to see all track name and      |
-|numbers, and use [goto] to play that   |
-|track. Note that many tracks are simply|
-|audio files that have been submitted to|
-|me, and as such should not be          |
-|representative of myself.              |
+| shortcuts:                            |
+|   space : play/pause                  |
+|   arrows: skip back/forward           |
+|   r     : random track                |
+|   -, =  : volume down/up              |
 |                                       |
-|shortcuts:                             |
-|  space : play/pause                   |
-|  arrows: skip back/forward            |
-|  r     : random track                 |
-|  g     : open track goto              |
-|  -, =  : volume down/up               |
+| special toggles:                      |
+|   1 : visualizer   2 : 24hr clock     |
+|   3 : track goto   4 : mute audio     |
+|   5 : cursor style 6 : swaymode dash  |
+|   7 : seek -5s     8 : seek +5s       |
 |                                       |
-|local mode:                            |
-|  local files are entirely private and |
-|  run purely in your browser's RAM.    |
-|  they will clear on page refresh.     |
+| local mode:                           |
+|   local files are entirely private    |
+|   and run purely in your browser's    |
+|   RAM. they clear on page refresh.    |
 +---------------------------------------+</pre>
 
 <pre id="index-box" class="menu-box scrollable focus-hide"></pre>
@@ -396,11 +443,11 @@
 
     <hr class="section-line focus-hide">
     
-    <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;">
-        <a href="index.html" class="focus-hide">[cd ..]</a>
-        <a href="#" id="mode-toggle" class="focus-hide">[mode: envshare]</a>
+    <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;" class="focus-hide">
+        <a href="index.html">[cd ..]</a>
+        <a href="#" id="mode-toggle">[mode: envshare]</a>
         <a href="#" id="music-focus">[focus]</a>
-        <a href="#" id="music-reset" class="focus-hide">[reset]</a>
+        <a href="#" id="music-reset">[reset]</a>
     </p>
     
     <input type="file" id="local-file-input" accept="audio/*" multiple style="display: none;">
@@ -426,6 +473,28 @@
             starContainer.appendChild(star);
         }
 
+        // --- Clock Engine ---
+        let isClockVisible = false;
+        function updateClock() {
+            if (!isClockVisible) return;
+            let now = new Date();
+            let h = String(now.getHours()).padStart(2, '0');
+            let m = String(now.getMinutes()).padStart(2, '0');
+            let s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock-display').innerText = `[${h}:${m}:${s}]`;
+        }
+        setInterval(updateClock, 1000);
+
+        // --- Custom Cursor Engine ---
+        let isCursorVisible = false;
+        const customCursor = document.getElementById('custom-cursor-el');
+        document.addEventListener('mousemove', e => {
+            if(isCursorVisible) {
+                customCursor.style.left = e.clientX + 'px';
+                customCursor.style.top = e.clientY + 'px';
+            }
+        });
+
         // --- UwU DOM Injection System ---
         let isUwu = false;
         const originalTextNodes = new Map();
@@ -443,7 +512,7 @@
             while ((node = walker.nextNode())) {
                 let parentTag = node.parentElement ? node.parentElement.tagName : '';
                 if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(parentTag)) continue;
-                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #search-results, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text')) continue;
+                if (node.parentElement && node.parentElement.closest('#track-title, #time-current, #time-total, #ascii-bar, #lyrics-content, #playlist-status-text, #index-box, #custom-index-box, #search-results, #vol-bar, #eq-bass-bar, #eq-mid-bar, #eq-treble-bar, #scp-text, #clock-display, #custom-cursor-el')) continue;
                 
                 if (node.nodeValue.trim() !== "") originalTextNodes.set(node, node.nodeValue);
             }
@@ -504,6 +573,8 @@
                 if (document.body.classList.contains('focus-mode')) kClasses.push('focus-mode');
                 if (isSway) kClasses.push('sway-mode');
                 if (isScpMode) kClasses.push('scp-mode');
+                if (isCursorVisible) kClasses.push('custom-cursor');
+                if (isClockVisible) kClasses.push('clock-mode');
                 document.body.className = kClasses.join(' ');
             } else {
                 document.documentElement.className = 'no-js';
@@ -516,6 +587,8 @@
                 if (fxState.crt) bodyClasses.push('crt-mode');
                 if (isSway) bodyClasses.push('sway-mode');
                 if (isScpMode) bodyClasses.push('scp-mode');
+                if (isCursorVisible) bodyClasses.push('custom-cursor');
+                if (isClockVisible) bodyClasses.push('clock-mode');
                 document.body.className = bodyClasses.join(' ');
             }
 
@@ -524,6 +597,7 @@
             updateAsciiBar(audio.currentTime / Math.max(1, audio.duration));
             setVolume(audio.volume);
             updateEqUI();
+            updateVisualizerDisplay();
         }
 
         document.querySelectorAll('.fx-toggle').forEach(btn => {
@@ -678,6 +752,9 @@
         const vizLength = 40; 
         const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
         
+        let isVizForcedOff = false;
+        let isMuted = false;
+        
         // --- Web Audio API (EQ restricted to Local Mode) ---
         let audioCtx, bassFilter, midFilter, trebleFilter;
         let vizInterval;
@@ -716,7 +793,16 @@
         }
 
         // --- Pure ASCII Visualizer ---
+        function updateVisualizerDisplay() {
+            if (isVizForcedOff || document.body.classList.contains('focus-mode') || audio.paused) {
+                visualizer.style.display = 'none';
+            } else {
+                visualizer.style.display = 'block';
+            }
+        }
+
         function animateVisualizer() {
+            if (visualizer.style.display === 'none') return;
             let vizText = '';
             for(let i = 0; i < vizLength; i++) {
                 vizText += bars[Math.floor(Math.random() * bars.length)];
@@ -863,17 +949,25 @@
             lyricsContent.innerHTML = html || "♪";
         }
 
-        // --- Volume Logic ---
+        // --- Volume & Mute Logic ---
         function setVolume(val) {
             let v = Math.max(0, Math.min(1, val));
             audioEnv.volume = v;
             audioLoc.volume = v;
-            
-            let fillCount = Math.round(v * volLength);
-            let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
-            let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '.';
-            volBar.innerText = '[' + cFill.repeat(fillCount) + cEmpty.repeat(volLength - fillCount) + ']';
             localStorage.setItem('env_vol', v);
+
+            if (isMuted) {
+                audioEnv.muted = true;
+                audioLoc.muted = true;
+                volBar.innerText = '[   MUTE   ]';
+            } else {
+                audioEnv.muted = false;
+                audioLoc.muted = false;
+                let fillCount = Math.round(v * volLength);
+                let cFill = (fxState.kawaii || isUwu) ? '♥' : '|';
+                let cEmpty = (fxState.kawaii || isUwu) ? '♡' : '.';
+                volBar.innerText = '[' + cFill.repeat(fillCount) + cEmpty.repeat(volLength - fillCount) + ']';
+            }
         }
 
         // --- Memory (Local Storage) ---
@@ -987,7 +1081,7 @@
 
             audio.play().then(() => {
                 toggleBtn.innerText = uwuText('[pause]');
-                visualizer.style.display = 'inline-block';
+                updateVisualizerDisplay();
                 clearInterval(vizInterval);
                 animateVisualizer(); 
                 vizInterval = setInterval(animateVisualizer, 120);
@@ -1000,7 +1094,7 @@
         function pauseAudio() {
             audio.pause();
             toggleBtn.innerText = uwuText('[play]');
-            visualizer.style.display = 'none';
+            updateVisualizerDisplay();
             clearInterval(vizInterval);
             if (playerMode === 'envshare') {
                 localStorage.setItem('env_time', audio.currentTime); 
@@ -1237,6 +1331,7 @@
             } else {
                 focusBtn.innerText = uwuText('[focus]');
             }
+            updateVisualizerDisplay();
         });
 
         // Reset Listener
@@ -1338,7 +1433,7 @@
         window.addEventListener('mouseup', handleBlinkEnd);
         window.addEventListener('blur', handleBlinkEnd);
 
-        // --- Secret Keylogger & Keybinds ---
+        // --- Power User Keybinds & Keylogger ---
         let secretBuffer = "";
         document.addEventListener('keydown', e => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -1363,10 +1458,6 @@
                 } else if (secretBuffer.endsWith("rmrf")) {
                     document.body.classList.add('rmrf-mode');
                     setTimeout(() => { document.body.innerHTML = "<p style='color: #ff5555'>bash: /bin/rm: Permission denied... just kidding.<br><br>[SYSTEM HALTED]</p>"; }, 2000);
-                } else if (secretBuffer.endsWith("sway")) {
-                    charOverride = null; 
-                    isSway = !isSway;
-                    updateFxUI();
                 } else if (secretBuffer.endsWith("scp173")) {
                     isScpMode = !isScpMode;
                     if (isScpMode) {
@@ -1399,11 +1490,6 @@
                     e.preventDefault();
                     playRandomTrack();
                     break;
-                case 'KeyG':
-                    e.preventDefault();
-                    if (isScpMode) break;
-                    gotoBtn.click();
-                    break;
                 case 'Minus':
                 case 'NumpadSubtract':
                     e.preventDefault();
@@ -1414,6 +1500,50 @@
                     e.preventDefault();
                     setVolume(audio.volume + 0.1);
                     break;
+                case 'Digit1':
+                    e.preventDefault();
+                    isVizForcedOff = !isVizForcedOff;
+                    updateVisualizerDisplay();
+                    break;
+                case 'Digit2':
+                    e.preventDefault();
+                    isClockVisible = !isClockVisible;
+                    updateClock();
+                    updateFxUI(); // refreshes body classes
+                    break;
+                case 'Digit3':
+                    e.preventDefault();
+                    if (isScpMode) break;
+                    gotoBtn.click();
+                    break;
+                case 'Digit4':
+                    e.preventDefault();
+                    isMuted = !isMuted;
+                    setVolume(audio.volume);
+                    break;
+                case 'Digit5':
+                    e.preventDefault();
+                    isCursorVisible = !isCursorVisible;
+                    if(isCursorVisible) {
+                        customCursor.style.left = window.innerWidth/2 + 'px';
+                        customCursor.style.top = window.innerHeight/2 + 'px';
+                    }
+                    updateFxUI();
+                    break;
+                case 'Digit6':
+                    e.preventDefault();
+                    charOverride = null; 
+                    isSway = !isSway;
+                    updateFxUI();
+                    break;
+                case 'Digit7':
+                    e.preventDefault();
+                    audio.currentTime = Math.max(0, audio.currentTime - 5);
+                    break;
+                case 'Digit8':
+                    e.preventDefault();
+                    audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+                    break;
             }
         });
 
@@ -1421,6 +1551,7 @@
         loadState();
         renderGlobalIndex();
         renderCustomPlaylistIndex();
+        updateClock();
     });
 </script>
 </body>
