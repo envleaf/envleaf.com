@@ -108,7 +108,6 @@
             line-height: 1.5; 
         }
 
-        /* Minimalist scrollbar */
         .menu-box.scrollable {
             max-height: 250px;
             overflow-y: auto;
@@ -148,9 +147,6 @@
         body.focus-mode .focus-hide {
             display: none !important;
         }
-        body.focus-mode #action-row {
-            margin-top: 0.5em; 
-        }
     </style>
 </head>
 <body>
@@ -182,15 +178,14 @@
             <span id="time-total">0:00</span>
         </div>
 
-        <p id="ascii-visualizer" class="focus-hide">▃▅██▆▄▂</p>
+        <p id="ascii-visualizer">▃▅██▆▄▂</p>
         <p style="font-size: 0.7em; color: var(--prompt-color); margin-top: -0.5em;" id="playlist-status-text" class="focus-hide"></p>
     </div>
 
-    <p style="margin-top: 1.5em; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;" id="action-row">
-        <a href="#" id="music-info" class="menu-toggle focus-hide" data-target="info-box">[info +]</a>
-        <a href="#" id="music-index" class="menu-toggle focus-hide" data-target="index-box">[index +]</a>
-        <a href="#" id="music-playlist" class="menu-toggle focus-hide" data-target="playlist-box">[playlist +]</a>
-        <a href="#" id="music-focus">[focus]</a>
+    <p style="margin-top: 1.5em; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;" id="action-row" class="focus-hide">
+        <a href="#" id="music-info" class="menu-toggle" data-target="info-box">[info +]</a>
+        <a href="#" id="music-index" class="menu-toggle" data-target="index-box">[index +]</a>
+        <a href="#" id="music-playlist" class="menu-toggle" data-target="playlist-box">[playlist +]</a>
     </p>
 
 <pre id="info-box" class="menu-box focus-hide">
@@ -230,7 +225,14 @@
 </div>
 
     <hr class="section-line focus-hide">
-    <p class="focus-hide"><a href="index.html">[cd ..]</a></p>
+    
+    <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 0;">
+        <a href="index.html" class="focus-hide">[cd ..]</a>
+        <a href="#" id="music-local" class="focus-hide">[local]</a>
+        <a href="#" id="music-focus">[focus]</a>
+    </p>
+    <input type="file" id="local-file-input" accept="audio/*" style="display: none;">
+
 </div>
 
 <script src="playlist.js"></script>
@@ -278,6 +280,11 @@
         const randBtn = document.getElementById('music-rand'); 
         const gotoBtn = document.getElementById('music-goto');
         const focusBtn = document.getElementById('music-focus');
+        
+        // Local File Elements
+        const localBtn = document.getElementById('music-local');
+        const localInput = document.getElementById('local-file-input');
+
         const infoBtn = document.getElementById('music-info');
         const indexBtn = document.getElementById('music-index');
         const infoBox = document.getElementById('info-box');
@@ -377,9 +384,7 @@
         function playAudio() {
             audio.play().then(() => {
                 toggleBtn.innerText = '[pause]';
-                if (!document.body.classList.contains('focus-mode')) {
-                    visualizer.style.display = 'inline-block';
-                }
+                visualizer.style.display = 'inline-block';
                 clearInterval(vizInterval);
                 animateVisualizer(); 
                 vizInterval = setInterval(animateVisualizer, 120);
@@ -498,6 +503,33 @@
             }
         });
 
+        // --- Local Audio Overlay ---
+        localBtn.addEventListener('click', e => {
+            e.preventDefault();
+            localInput.click();
+        });
+
+        localInput.addEventListener('change', e => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                const fileURL = URL.createObjectURL(file);
+                
+                audio.src = fileURL;
+                
+                let cleanName = file.name.replace(/\.[^/.]+$/, "");
+                if (cleanName.length > 35) cleanName = cleanName.substring(0, 32) + "...";
+                
+                trackTitleDisplay.innerHTML = `${cleanName} <span style="color: var(--prompt-color); font-size: 0.9em;">[local]</span>`;
+                
+                updateAsciiBar(0);
+                timeCurrent.innerText = "0:00";
+                timeTotal.innerText = "0:00";
+                
+                playAudio();
+                localInput.value = ''; // Reset so the same file can be clicked again
+            }
+        });
+
         // --- Focus Mode Toggle ---
         focusBtn.addEventListener('click', e => {
             e.preventDefault();
@@ -513,8 +545,6 @@
                 document.getElementById('music-playlist').innerText = '[playlist +]';
             } else {
                 focusBtn.innerText = '[focus]';
-                // Bring visualizer back immediately if audio is playing when unfocusing
-                if (!audio.paused) visualizer.style.display = 'inline-block';
             }
         });
 
