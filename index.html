@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <title>envleaf's page</title>
@@ -8,6 +8,8 @@
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <link rel="me" href="https://ohai.social/@envleaf">
     
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap');
 
@@ -118,38 +120,52 @@
             background-color: #111;
         }
 
-        .music-controls a { margin-right: 10px; }
-
-        #ascii-progress-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.8em;
-            color: var(--prompt-color);
-            margin-bottom: 0.5em;
-            user-select: none;
+        /* --- Linted UI Classes --- */
+        .term-box {
+            padding: 10px;
+            border: 1px dashed var(--prompt-color);
+            margin-bottom: 2.5em;
+            word-break: break-word;
         }
 
-        #ascii-bar {
+        .term-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed var(--prompt-color);
+            color: var(--text-color);
+            font-family: inherit;
+            outline: none;
+        }
+
+        .term-textarea {
+            background: transparent;
+            border: 1px dashed var(--prompt-color);
+            color: var(--text-color);
+            font-family: inherit;
+            outline: none;
+            width: 100%;
+            height: 60px;
+            resize: vertical;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        .term-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
             cursor: pointer;
-            color: var(--text-color);
-            letter-spacing: 1px;
+            font-family: inherit;
+            text-decoration: underline;
+            text-decoration-style: dashed;
+            padding: 0;
+            transition: all 0.2s ease;
         }
 
-        #ascii-visualizer {
-            font-size: 0.9em;
-            color: var(--text-color);
-            display: none;
-            letter-spacing: 2px;
-            margin-top: 0.5em; 
-        }
-
-        #info-box {
-            display: none;
-            font-size: 0.9em; 
+        .term-btn:disabled {
+            cursor: not-allowed;
+            text-decoration: none;
             color: var(--prompt-color);
-            margin-top: 0.5em;
-            line-height: 1.5; 
         }
     </style>
 </head>
@@ -229,48 +245,35 @@
         
         <hr class="section-line">
         
-        <p><strong>exec ./play_bgm.sh</strong></p>
-        <audio id="bg-audio"></audio>
-        
-        <div id="music-ui">
-            <p style="font-size: 0.8em; color: var(--prompt-color); margin-bottom: 0.8em;">
-                now playing: <span id="track-title" style="color: var(--text-color);">loading...</span>
-            </p>
-
-            <p class="music-controls" style="margin-bottom: 0.5em;">
-                <a href="#" id="music-prev">[&lt;&lt;]</a>
-                <a href="#" id="music-toggle">[play]</a>
-                <a href="#" id="music-next">[&gt;&gt;]</a>
-                <a href="#" id="music-rand">[rand]</a>
-            </p>
-            
-            <div id="ascii-progress-container">
-                <span id="time-current">0:00</span>
-                <span id="ascii-bar">[--------------------]</span>
-                <span id="time-total">0:00</span>
-            </div>
-
-            <p id="ascii-visualizer">▃▅██▆▄▂</p>
+        <p><strong>./now_playing.sh</strong></p>
+        <div id="now-playing-ui" class="term-box">
+            <span style="color: var(--prompt-color);">fetching audio data...</span>
         </div>
 
-        <p style="margin-top: 1.5em; margin-bottom: 0;">
-            <a href="#" id="music-info">[info +]</a>
-            <a href="#" id="music-hide" style="margin-left: 10px;">[hide]</a>
-        </p>
+        <p><strong>./guestbook.sh</strong></p>
+        <div id="guestbook-ui">
+            <form id="msg-form" style="margin-bottom: 1.5em;">
+                <div style="display: flex; gap: 10px; margin-bottom: 0.5em; align-items: baseline;">
+                    <span style="color: var(--prompt-color);">name:</span>
+                    <input type="text" id="msg-name" class="term-input" placeholder="anon" maxlength="20" style="flex-grow: 1;">
+                    <span id="name-counter" style="color: var(--prompt-color); font-size: 0.8em;">(0/20)</span>
+                </div>
+                <div style="display: flex; gap: 5px; align-items: flex-start; flex-direction: column;">
+                    <textarea id="msg-content" class="term-textarea" placeholder="max 250 char..." maxlength="250" required></textarea>
+                    <div style="display: flex; justify-content: space-between; width: 100%; align-items: baseline;">
+                        <span id="msg-counter" style="color: var(--prompt-color); font-size: 0.8em;">(0/250)</span>
+                        <button type="submit" id="submit-btn" class="term-btn">[post]</button>
+                    </div>
+                </div>
+            </form>
 
-<pre id="info-box">+---------------------------------------+
-| if you would like to have your own    |
-| music added to this player, send me   |
-| an email with the file (.flac         |
-| preferred) and the artist/title. i    |
-| cannot display copyrighted works on   |
-| this main page.                       |
-+---------------------------------------+</pre>
+            <div id="msg-list" style="font-size: 0.9em; max-height: 400px; overflow-y: auto; padding-right: 5px; word-break: break-word;">
+                <span style="color: var(--prompt-color);">connecting to db...</span>
+            </div>
+        </div>
 
     </div>
 </div>
-
-<script src="indexPlaylist.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
@@ -329,182 +332,203 @@
             }
         });
 
-        // Setup playlist dynamically from playlist.js
-        const rawPlaylist = indexPlaylist;
-        const playlist = rawPlaylist.map(item => {
-            if (typeof item === 'string') {
-                let fileName = item.split('/').pop(); 
-                let nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.')) || fileName; 
-                let decodedName = decodeURIComponent(nameWithoutExt); 
-                let cleanTitle = decodedName.replace(/^\d+[\.\-]\s*/, '').replace(/_/g, ' '); 
-                return { src: item, title: cleanTitle };
+        // Helper to prevent XSS injection in our terminal widgets
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        // --- Last.fm Now Playing Logic ---
+        // <-- Make sure to update this to your actual username! -->
+        const LASTFM_USER = 'notenvleaf'; 
+        const LASTFM_API_KEY = '28805532d6ab86ad2ee0c4042ae5f19e';
+
+        async function fetchNowPlaying() {
+            const ui = document.getElementById('now-playing-ui');
+
+            try {
+                const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${LASTFM_USER}&api_key=${LASTFM_API_KEY}&format=json&limit=1`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.recenttracks && data.recenttracks.track.length > 0) {
+                    const track = data.recenttracks.track[0];
+                    const isPlaying = track['@attr'] && track['@attr'].nowplaying === 'true';
+                    const artist = escapeHTML(track.artist['#text']);
+                    const title = escapeHTML(track.name);
+                    
+                    // Construct the Invidious search URL
+                    const searchQuery = encodeURIComponent(`${track.artist['#text']} ${track.name}`);
+                    const invUrl = `https://inv.nadeko.net/search?q=${searchQuery}`;
+                    
+                    // Clarified the playing status text here
+                    const status = isPlaying 
+                        ? '<span style="color: #ffffff; text-decoration: underline; text-decoration-style: dashed;">[▶ currently playing]</span>' 
+                        : '<span style="color: var(--prompt-color);">[⏸ last played]</span>';
+                    
+                    ui.innerHTML = `
+                        <div style="margin-bottom: 0.5em; display: flex; align-items: baseline;">
+                            ${status}
+                            <a href="${invUrl}" target="_blank" style="color: var(--prompt-color); text-decoration: none; margin-left: auto;" title="search on inv.nadeko.net">[src]</a>
+                        </div>
+                        <div><strong style="color: #fff;">${title}</strong></div>
+                        <div style="color: var(--prompt-color);">by ${artist}</div>
+                    `;
+                } else {
+                    ui.innerHTML = '<span style="color: var(--prompt-color);">[no recent tracks found]</span>';
+                }
+            } catch (error) {
+                ui.innerHTML = '<span style="color: red;">[error connecting to last.fm]</span>';
+                console.error("Last.fm fetch error:", error);
             }
-            return item;
+        }
+
+        fetchNowPlaying();
+        setInterval(fetchNowPlaying, 120000);
+
+        // --- Permanent Guestbook Logic (Supabase) ---
+        const SUPABASE_URL = 'https://jupgxzcnqyvwliofhsjp.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1cGd4emNucXl2d2xpb2Zoc2pwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMzc1NzUsImV4cCI6MjA5NjcxMzU3NX0.vODNpjnbsKpYEqkFhsnbJEIeXFBo9zel184LdARIObA';
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const msgForm = document.getElementById('msg-form');
+        const msgName = document.getElementById('msg-name');
+        const nameCounter = document.getElementById('name-counter');
+        const msgContent = document.getElementById('msg-content');
+        const msgCounter = document.getElementById('msg-counter');
+        const msgList = document.getElementById('msg-list');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Character Counter Logic
+        msgName.addEventListener('input', () => {
+            nameCounter.innerText = `(${msgName.value.length}/20)`;
         });
 
-        let currentTrackIndex = Math.floor(Math.random() * playlist.length);
-        
-        const audio = document.getElementById('bg-audio');
-        const musicUi = document.getElementById('music-ui');
-        const toggleBtn = document.getElementById('music-toggle');
-        const prevBtn = document.getElementById('music-prev');
-        const nextBtn = document.getElementById('music-next');
-        const randBtn = document.getElementById('music-rand'); 
-        const infoBtn = document.getElementById('music-info');
-        const musicHideBtn = document.getElementById('music-hide');
-        const infoBox = document.getElementById('info-box');
-        const trackTitleDisplay = document.getElementById('track-title');
-        
-        const timeCurrent = document.getElementById('time-current');
-        const timeTotal = document.getElementById('time-total');
-        const asciiBar = document.getElementById('ascii-bar');
-        const visualizer = document.getElementById('ascii-visualizer');
-        
-        const barLength = 20; 
-        const fillChar = '█';
-        const emptyChar = '-';
-        const bars = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
-        let vizInterval;
+        msgContent.addEventListener('input', () => {
+            msgCounter.innerText = `(${msgContent.value.length}/250)`;
+        });
 
-        function formatTime(seconds) {
-            if (isNaN(seconds)) return "0:00";
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return mins + ":" + (secs < 10 ? "0" : "") + secs;
-        }
+        async function loadMessages() {
+            const { data, error } = await supabaseClient
+                .from('guestbook')
+                .select('*')
+                .order('created_at', { ascending: false });
 
-        function animateVisualizer() {
-            let vizText = '';
-            for(let i = 0; i < 12; i++) {
-                vizText += bars[Math.floor(Math.random() * bars.length)];
+            if (error) {
+                msgList.innerHTML = `<span style="color: red;">[error fetching database]</span>`;
+                console.error(error);
+                return;
             }
-            visualizer.innerText = vizText;
-        }
 
-        function updateAsciiBar(percent) {
-            let fillCount = Math.floor(percent * barLength);
-            fillCount = Math.max(0, Math.min(barLength, fillCount));
-            let emptyCount = barLength - fillCount;
-            asciiBar.innerText = '[' + fillChar.repeat(fillCount) + emptyChar.repeat(emptyCount) + ']';
-        }
+            msgList.innerHTML = '';
+            
+            if (data.length === 0) {
+                msgList.innerHTML = '<span style="color: var(--prompt-color);">[database empty]</span>';
+                return;
+            }
 
-        function loadTrack(index) {
-            audio.src = playlist[index].src;
-            trackTitleDisplay.innerHTML = `${playlist[index].title} <span style="color: var(--prompt-color); font-size: 0.9em;">[${index + 1}/${playlist.length}]</span>`;
-            updateAsciiBar(0);
-            timeCurrent.innerText = "0:00";
-            timeTotal.innerText = "0:00";
-        }
+            data.forEach(msg => {
+                // Chicago style format synced to Denver timezone
+                const dateObj = new Date(msg.created_at);
+                const denverTime = dateObj.toLocaleDateString('en-GB', {
+                    timeZone: 'America/Denver',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
 
-        function playAudio() {
-            audio.play().then(() => {
-                toggleBtn.innerText = '[pause]';
-                if (musicUi.style.display !== 'none') {
-                    visualizer.style.display = 'block';
-                }
-                clearInterval(vizInterval);
-                animateVisualizer(); 
-                vizInterval = setInterval(animateVisualizer, 120);
-            }).catch(error => {
-                console.error("Audio playback failed:", error);
-                trackTitleDisplay.innerText = "Error loading audio file";
+                const msgDiv = document.createElement('div');
+                msgDiv.style.marginBottom = '1.2em';
+                
+                // Moved the name to be in front of the date timestamp
+                msgDiv.innerHTML = `
+                    <div style="margin-bottom: 0.2em;">
+                        <strong style="color: #fff;">${escapeHTML(msg.name)}</strong>
+                        <span style="color: var(--prompt-color); font-size: 0.85em; margin-left: 5px;">(${denverTime})</span>
+                    </div>
+                    <div style="color: var(--prompt-color); margin-left: 10px;">${escapeHTML(msg.message)}</div>
+                `;
+                msgList.appendChild(msgDiv);
             });
         }
 
-        function pauseAudio() {
-            audio.pause();
-            toggleBtn.innerText = '[play]';
-            visualizer.style.display = 'none';
-            clearInterval(vizInterval);
-        }
+        // --- Cooldown Logic ---
+        let cooldownTimer = null;
+        const COOLDOWN_MS = 90000; // 90 seconds
 
-        function nextTrack() {
-            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
-            loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
-        }
+        function checkCooldown() {
+            const lastPost = localStorage.getItem('envleaf_last_post');
+            if (!lastPost) return;
 
-        function prevTrack() {
-            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
-            loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
-        }
-
-        function playRandomTrack() {
-            if (playlist.length > 1) {
-                let newIndex;
-                do {
-                    newIndex = Math.floor(Math.random() * playlist.length);
-                } while (newIndex === currentTrackIndex); 
-                currentTrackIndex = newIndex;
+            const timePassed = Date.now() - parseInt(lastPost);
+            if (timePassed < COOLDOWN_MS) {
+                startCooldown(COOLDOWN_MS - timePassed);
             }
-            loadTrack(currentTrackIndex);
-            if (toggleBtn.innerText === '[pause]') playAudio();
         }
 
-        loadTrack(currentTrackIndex);
+        function startCooldown(remainingMs) {
+            if (cooldownTimer) clearInterval(cooldownTimer);
+            
+            submitBtn.disabled = true;
+            
+            const updateText = () => {
+                const seconds = Math.ceil(remainingMs / 1000);
+                submitBtn.innerText = `[please wait ${seconds}s]`;
+            };
+            
+            updateText();
 
-        toggleBtn.addEventListener('click', function(e) {
-            e.preventDefault(); 
-            audio.paused ? playAudio() : pauseAudio();
-        });
+            cooldownTimer = setInterval(() => {
+                remainingMs -= 1000;
+                if (remainingMs <= 0) {
+                    clearInterval(cooldownTimer);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '[post]';
+                } else {
+                    updateText();
+                }
+            }, 1000);
+        }
 
-        nextBtn.addEventListener('click', function(e) {
+        msgForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            nextTrack();
-        });
+            
+            if (submitBtn.disabled) return;
+            
+            const name = msgName.value.trim() || 'anon';
+            const text = msgContent.value.trim();
 
-        prevBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            prevTrack();
-        });
+            if (!text) return;
 
-        randBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            playRandomTrack();
-        });
+            // Temp visual while posting
+            submitBtn.innerText = '[...]';
+            submitBtn.disabled = true;
 
-        infoBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (infoBox.style.display === 'none') {
-                infoBox.style.display = 'block';
-                infoBtn.innerText = '[info -]';
+            const { error } = await supabaseClient
+                .from('guestbook')
+                .insert([{ name: name, message: text }]);
+
+            if (!error) {
+                // Record success and kick off the real cooldown
+                localStorage.setItem('envleaf_last_post', Date.now().toString());
+                
+                msgContent.value = '';
+                msgCounter.innerText = '(0/250)';
+                loadMessages();
+                
+                startCooldown(COOLDOWN_MS);
             } else {
-                infoBox.style.display = 'none';
-                infoBtn.innerText = '[info +]';
+                alert("Failed to post message. Database error.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = '[post]';
             }
         });
 
-        musicHideBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (musicUi.style.display === 'none') {
-                musicUi.style.display = 'block';
-                musicHideBtn.innerText = '[hide]';
-                if (!audio.paused) visualizer.style.display = 'block';
-            } else {
-                musicUi.style.display = 'none';
-                musicHideBtn.innerText = '[show]';
-                visualizer.style.display = 'none';
-            }
-        });
-
-        asciiBar.addEventListener('click', function(e) {
-            if (audio.duration) {
-                const rect = asciiBar.getBoundingClientRect();
-                let clickX = e.clientX - rect.left;
-                let percent = Math.max(0, Math.min(1, clickX / rect.width));
-                audio.currentTime = percent * audio.duration;
-            }
-        });
-
-        audio.addEventListener('loadedmetadata', () => timeTotal.innerText = formatTime(audio.duration));
-        audio.addEventListener('timeupdate', () => {
-            if (audio.duration) {
-                updateAsciiBar(audio.currentTime / audio.duration);
-                timeCurrent.innerText = formatTime(audio.currentTime);
-            }
-        });
-        audio.addEventListener('ended', nextTrack);
+        // Initialize board and check if user is already on cooldown
+        loadMessages();
+        checkCooldown();
     });
 </script>
 </body>
