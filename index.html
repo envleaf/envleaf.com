@@ -5,167 +5,46 @@
     <title>envleaf's page</title>
     <meta name="author" content="envleaf">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
-    <link rel="me" href="https://ohai.social/@envleaf">
     
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap');
-
-        :root {
-            --bg-color: #050505; 
-            --text-color: #d4d4d4; 
-            --prompt-color: #888888;
-        }
+        :root { --bg-color: #050505; --text-color: #d4d4d4; --prompt-color: #888888; }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Source Code Pro', monospace;
-            line-height: 1.6;
-            margin: 0;
-            padding: 40px 20px;
-            position: relative;
-            overflow-x: hidden;
+            background-color: var(--bg-color); color: var(--text-color);
+            font-family: monospace; 
+            line-height: 1.6; margin: 0; padding: 40px 20px; overflow-x: hidden;
         }
 
         .star {
-            position: fixed;
-            background-color: #ffffff;
-            border-radius: 50%;
-            z-index: -1;
-            animation: twinkle linear infinite;
+            position: fixed; background-color: #ffffff; border-radius: 50%;
+            z-index: -1; animation: twinkle linear infinite;
         }
 
-        @keyframes twinkle {
-            0% { opacity: 0.1; }
-            50% { opacity: 0.8; }
-            100% { opacity: 0.1; }
-        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.8; } }
 
         .container {
-            display: flex;
-            flex-direction: row;
-            gap: 50px;
-            max-width: 900px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
+            display: flex; gap: 50px; max-width: 900px; margin: 0 auto;
+            position: relative; z-index: 1;
         }
 
         .main-content { flex: 2; }
         .sidebar { flex: 1; min-width: 250px; }
 
-        @media (max-width: 768px) {
-            .container { flex-direction: column; }
-        }
+        @media (max-width: 768px) { .container { flex-direction: column; } }
 
-        p { margin-bottom: 1.5em; }
+        pre.banner { font-weight: bold; margin-bottom: 2em; overflow-x: auto; color: #ffffff; }
+        
+        a { color: #ffffff; text-decoration: underline dashed; text-underline-offset: 4px; transition: all 0.2s ease; }
+        a:hover { text-decoration-style: solid; }
 
-        pre.banner {
-            font-weight: bold;
-            margin-bottom: 2em;
-            overflow-x: auto;
-            color: #ffffff;
-        }
-
-        hr.section-line {
-            border: 0;
-            border-bottom: 1px dashed var(--prompt-color);
-            margin: 2em 0;
-        }
-
-        a {
-            color: #ffffff;
-            text-decoration: underline;
-            text-decoration-style: dashed;
-            text-underline-offset: 4px;
-            transition: all 0.2s ease;
-        }
-
-        a:hover {
-            color: #ffffff;
-            text-decoration-style: solid;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-bottom: 2em;
-            table-layout: fixed;
-        }
-
-        td {
-            padding: 4px 0;
-            vertical-align: top;
-            word-wrap: break-word;
-        }
-
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; table-layout: fixed; }
+        td { padding: 4px 0; vertical-align: top; word-wrap: break-word; }
         td:first-child { width: 180px; } 
-        td:first-child::before {
-            content: "» ";
-            color: var(--prompt-color);
-            text-decoration: none;
-            display: inline-block;
-        }
+        td:first-child::before { content: "» "; color: var(--prompt-color); }
 
         #neko-img {
-            max-width: 100%;
-            border: 1px dashed var(--prompt-color);
-            border-radius: 4px;
-            display: block;
-            margin-bottom: 1em;
-            min-height: 200px; 
-            background-color: #111;
-        }
-
-        /* --- Linted UI Classes --- */
-        .term-box {
-            padding: 10px;
-            border: 1px dashed var(--prompt-color);
-            margin-bottom: 2.5em;
-            word-break: break-word;
-        }
-
-        .term-input {
-            background: transparent;
-            border: none;
-            border-bottom: 1px dashed var(--prompt-color);
-            color: var(--text-color);
-            font-family: inherit;
-            outline: none;
-        }
-
-        .term-textarea {
-            background: transparent;
-            border: 1px dashed var(--prompt-color);
-            color: var(--text-color);
-            font-family: inherit;
-            outline: none;
-            width: 100%;
-            height: 60px;
-            resize: vertical;
-            padding: 5px;
-            box-sizing: border-box;
-        }
-
-        .term-btn {
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            cursor: pointer;
-            font-family: inherit;
-            text-decoration: underline;
-            text-decoration-style: dashed;
-            padding: 0;
-            transition: all 0.2s ease;
-        }
-
-        .term-btn:disabled {
-            cursor: not-allowed;
-            text-decoration: none;
-            color: var(--prompt-color);
+            max-width: 100%; border: 1px dashed var(--prompt-color); border-radius: 4px;
+            display: block; margin-bottom: 1em; min-height: 200px; background-color: #111;
         }
     </style>
 </head>
@@ -174,7 +53,6 @@
 <div id="star-container"></div>
 
 <div class="container">
-    
     <div class="main-content">
 <pre class="banner">
   ___ _ ____   _| | ___  __ _  / _|
@@ -183,353 +61,67 @@
  \___|_| |_|\_/ |_|\___|\__,_| |_|  
 </pre>
 
-        <p><strong>cat ~/about.txt</strong></p>
-        <p>
-            transfem fur on the internet | she/they<br><br>
-            my name is ash. i am a hobbyist linguist and tech enthusiast from the US. 
-            i enjoy tinkering with linux, retro tech, foss software, gaming, and alternative culture.
-        </p>
+        <p><strong>cat ~/about.txt</strong><br><br>
+        transfem fur on the internet | she/they<br><br>
+        my name is ash. i am a hobbyist linguist and tech enthusiast from the US. 
+        i enjoy tinkering with linux, retro tech, foss software, gaming, and alternative culture.</p>
 
         <p><strong>ls ~/contact</strong></p>
         <table>
-            <tbody><tr>
-                <td><a href="https://matrix.to/#/@envleaf:unredacted.org">matrix</a></td>
-                <td>@envleaf:unredacted.org</td>
-            </tr>
-            <tr>
-                <td><a href="https://discord.com/users/939336466016903188">discord</a></td>
-                <td>envleaf</td>
-            </tr>
-            <tr>
-                <td><a href="https://signal.me/#eu/oynpi6YcWGibFUVhTIfI_J7pOE1mNdovNbnKNagzZLkitFbqoNRHcpghkJtVvlEG">signal</a></td>
-                <td>@envleaf.01</td>
-            </tr>
-            <tr>
-                <td><a href="contact.html">more_opts</a></td>
-                <td>other contact methods</td>
-            </tr>
-        </tbody></table>
+            <tr><td><a href="https://matrix.to/#/@envleaf:unredacted.org">matrix</a></td><td>@envleaf:unredacted.org</td></tr>
+            <tr><td><a href="https://discord.com/users/939336466016903188">discord</a></td><td>envleaf</td></tr>
+            <tr><td><a href="https://signal.me/#eu/oynpi6YcWGibFUVhTIfI_J7pOE1mNdovNbnKNagzZLkitFbqoNRHcpghkJtVvlEG">signal</a></td><td>@envleaf.01</td></tr>
+            <tr><td><a href="contact.html">more_opts</a></td><td>other contact methods</td></tr>
+        </table>
 
         <p><strong>ls ~/elsewhere</strong></p>
         <table>
-            <tbody><tr>
-                <td><a href="https://bsky.app/profile/envleaf.com">bluesky</a></td>
-                <td>microblogging</td>
-            </tr>
-            <tr>
-                <td><a href="https://steamcommunity.com/id/envleaf/">steam</a></td>
-                <td>gaming profile</td>
-            </tr>
-        </tbody></table>
+            <tr><td><a href="https://bsky.app/profile/envleaf.com">bluesky</a></td><td>microblogging</td></tr>
+            <tr><td><a href="https://steamcommunity.com/id/envleaf/">steam</a></td><td>gaming profile</td></tr>
+        </table>
 
         <p><strong>ls ~/misc</strong></p>
         <table>
-            <tbody><tr>
-                <td><a href="public_key.asc">public_key.asc</a></td>
-                <td>download pgp key</td>
-            </tr>
-            <tr>
-                <td><a href="player.html">webplayer</a></td>
-                <td>audio player</td>
-            </tr>
-        </tbody></table>
+            <tr><td><a href="public_key.asc">public_key.asc</a></td><td>download pgp key</td></tr>
+            <tr><td><a href="player.html">webplayer</a></td><td>audio player</td></tr>
+        </table>
     </div>
 
     <div class="sidebar">
         <p>
             <strong>curl nekos.best</strong> 
-            <a href="#" id="neko-new" style="font-size: 0.9em; font-weight: normal; margin-left: 10px;">[new]</a>
-            <a href="#" id="neko-hide" style="font-size: 0.9em; font-weight: normal; margin-left: 10px;">[hide]</a>
+            <a href="#" id="neko-new" style="font-size: 0.9em; margin-left: 10px;">[new]</a>
         </p>
         <img id="neko-img" src="" alt="fetching neko...">
-        
-        <hr class="section-line">
-        
-        <p><strong>./now_playing.sh</strong></p>
-        <div id="now-playing-ui" class="term-box">
-            <span style="color: var(--prompt-color);">fetching audio data...</span>
-        </div>
-
-        <p><strong>./guestbook.sh</strong></p>
-        <div id="guestbook-ui">
-            <form id="msg-form" style="margin-bottom: 1.5em;">
-                <div style="display: flex; gap: 10px; margin-bottom: 0.5em; align-items: baseline;">
-                    <span style="color: var(--prompt-color);">name:</span>
-                    <input type="text" id="msg-name" class="term-input" placeholder="anon" maxlength="20" style="flex-grow: 1;">
-                    <span id="name-counter" style="color: var(--prompt-color); font-size: 0.8em;">(0/20)</span>
-                </div>
-                <div style="display: flex; gap: 5px; align-items: flex-start; flex-direction: column;">
-                    <textarea id="msg-content" class="term-textarea" placeholder="max 250 char..." maxlength="250" required></textarea>
-                    <div style="display: flex; justify-content: space-between; width: 100%; align-items: baseline;">
-                        <span id="msg-counter" style="color: var(--prompt-color); font-size: 0.8em;">(0/250)</span>
-                        <button type="submit" id="submit-btn" class="term-btn">[post]</button>
-                    </div>
-                </div>
-            </form>
-
-            <div id="msg-list" style="font-size: 0.9em; max-height: 400px; overflow-y: auto; padding-right: 5px; word-break: break-word;">
-                <span style="color: var(--prompt-color);">connecting to db...</span>
-            </div>
-        </div>
-
     </div>
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        
-        // --- Star Generation ---
-        const starContainer = document.getElementById('star-container');
-        const numStars = 75;
+    // --- 1. Dynamic Star Generation (Local) ---
+    const starContainer = document.getElementById('star-container');
+    for (let i = 0; i < 75; i++) {
+        let star = document.createElement('div');
+        star.className = 'star';
+        star.style.cssText = `top: ${Math.random() * 100}vh; left: ${Math.random() * 100}vw; 
+                              width: ${Math.random() * 2 + 1}px; height: ${Math.random() * 2 + 1}px; 
+                              animation-duration: ${Math.random() * 4 + 2}s; 
+                              animation-delay: ${Math.random() * 5}s;`;
+        starContainer.appendChild(star);
+    }
 
-        for (let i = 0; i < numStars; i++) {
-            let star = document.createElement('div');
-            star.className = 'star';
-            star.style.top = Math.random() * 100 + 'vh';
-            star.style.left = Math.random() * 100 + 'vw';
-            let size = Math.random() * 2 + 1; 
-            star.style.width = size + 'px';
-            star.style.height = size + 'px';
-            star.style.animationDuration = (Math.random() * 4 + 2) + 's';
-            star.style.animationDelay = (Math.random() * 5) + 's';
-            starContainer.appendChild(star);
-        }
+    // --- 2. Nekos API Fetching (Only allowed external logic) ---
+    const nekoImg = document.getElementById('neko-img');
 
-        // --- Nekos.best API Fetch Logic ---
-        const nekoImg = document.getElementById('neko-img');
-        const nekoNewBtn = document.getElementById('neko-new');
-        const nekoHideBtn = document.getElementById('neko-hide');
+    function fetchNeko() {
+        nekoImg.style.opacity = '0.5'; 
+        fetch('https://nekos.best/api/v2/neko')
+            .then(res => res.json())
+            .then(data => { nekoImg.src = data.results[0].url; nekoImg.style.opacity = '1'; })
+            .catch(() => nekoImg.alt = "failed to fetch :(");
+    }
 
-        function fetchNeko() {
-            nekoImg.style.opacity = '0.5'; 
-            fetch('https://nekos.best/api/v2/neko')
-                .then(response => response.json())
-                .then(data => {
-                    nekoImg.src = data.results[0].url;
-                    nekoImg.style.opacity = '1';
-                })
-                .catch(err => {
-                    nekoImg.alt = "failed to fetch image :(";
-                    nekoImg.style.opacity = '1';
-                });
-        }
-
-        fetchNeko();
-
-        nekoNewBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            fetchNeko();
-        });
-
-        nekoHideBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (nekoImg.style.display === 'none') {
-                nekoImg.style.display = 'block';
-                nekoHideBtn.innerText = '[hide]';
-            } else {
-                nekoImg.style.display = 'none';
-                nekoHideBtn.innerText = '[show]';
-            }
-        });
-
-        // Helper to prevent XSS injection in our terminal widgets
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag] || tag));
-        }
-
-        // --- Last.fm Now Playing Logic ---
-        // <-- Make sure to update this to your actual username! -->
-        const LASTFM_USER = 'notenvleaf'; 
-        const LASTFM_API_KEY = '28805532d6ab86ad2ee0c4042ae5f19e';
-
-        async function fetchNowPlaying() {
-            const ui = document.getElementById('now-playing-ui');
-
-            try {
-                const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${LASTFM_USER}&api_key=${LASTFM_API_KEY}&format=json&limit=1`;
-                const response = await fetch(url);
-                const data = await response.json();
-                
-                if (data.recenttracks && data.recenttracks.track.length > 0) {
-                    const track = data.recenttracks.track[0];
-                    const isPlaying = track['@attr'] && track['@attr'].nowplaying === 'true';
-                    const artist = escapeHTML(track.artist['#text']);
-                    const title = escapeHTML(track.name);
-                    
-                    // Construct the Invidious search URL
-                    const searchQuery = encodeURIComponent(`${track.artist['#text']} ${track.name}`);
-                    const invUrl = `https://inv.nadeko.net/search?q=${searchQuery}`;
-                    
-                    // Clarified the playing status text here
-                    const status = isPlaying 
-                        ? '<span style="color: #ffffff; text-decoration: underline; text-decoration-style: dashed;">[▶ currently playing]</span>' 
-                        : '<span style="color: var(--prompt-color);">[⏸ last played]</span>';
-                    
-                    ui.innerHTML = `
-                        <div style="margin-bottom: 0.5em; display: flex; align-items: baseline;">
-                            ${status}
-                            <a href="${invUrl}" target="_blank" style="color: var(--prompt-color); text-decoration: none; margin-left: auto;" title="search on inv.nadeko.net">[src]</a>
-                        </div>
-                        <div><strong style="color: #fff;">${title}</strong></div>
-                        <div style="color: var(--prompt-color);">by ${artist}</div>
-                    `;
-                } else {
-                    ui.innerHTML = '<span style="color: var(--prompt-color);">[no recent tracks found]</span>';
-                }
-            } catch (error) {
-                ui.innerHTML = '<span style="color: red;">[error connecting to last.fm]</span>';
-                console.error("Last.fm fetch error:", error);
-            }
-        }
-
-        fetchNowPlaying();
-        setInterval(fetchNowPlaying, 120000);
-
-        // --- Permanent Guestbook Logic (Supabase) ---
-        const SUPABASE_URL = 'https://jupgxzcnqyvwliofhsjp.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1cGd4emNucXl2d2xpb2Zoc2pwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMzc1NzUsImV4cCI6MjA5NjcxMzU3NX0.vODNpjnbsKpYEqkFhsnbJEIeXFBo9zel184LdARIObA';
-        
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const msgForm = document.getElementById('msg-form');
-        const msgName = document.getElementById('msg-name');
-        const nameCounter = document.getElementById('name-counter');
-        const msgContent = document.getElementById('msg-content');
-        const msgCounter = document.getElementById('msg-counter');
-        const msgList = document.getElementById('msg-list');
-        const submitBtn = document.getElementById('submit-btn');
-
-        // Character Counter Logic
-        msgName.addEventListener('input', () => {
-            nameCounter.innerText = `(${msgName.value.length}/20)`;
-        });
-
-        msgContent.addEventListener('input', () => {
-            msgCounter.innerText = `(${msgContent.value.length}/250)`;
-        });
-
-        async function loadMessages() {
-            const { data, error } = await supabaseClient
-                .from('guestbook')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                msgList.innerHTML = `<span style="color: red;">[error fetching database]</span>`;
-                console.error(error);
-                return;
-            }
-
-            msgList.innerHTML = '';
-            
-            if (data.length === 0) {
-                msgList.innerHTML = '<span style="color: var(--prompt-color);">[database empty]</span>';
-                return;
-            }
-
-            data.forEach(msg => {
-                // Chicago style format synced to Denver timezone
-                const dateObj = new Date(msg.created_at);
-                const denverTime = dateObj.toLocaleDateString('en-GB', {
-                    timeZone: 'America/Denver',
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric'
-                });
-
-                const msgDiv = document.createElement('div');
-                msgDiv.style.marginBottom = '1.2em';
-                
-                // Moved the name to be in front of the date timestamp
-                msgDiv.innerHTML = `
-                    <div style="margin-bottom: 0.2em;">
-                        <strong style="color: #fff;">${escapeHTML(msg.name)}</strong>
-                        <span style="color: var(--prompt-color); font-size: 0.85em; margin-left: 5px;">(${denverTime})</span>
-                    </div>
-                    <div style="color: var(--prompt-color); margin-left: 10px;">${escapeHTML(msg.message)}</div>
-                `;
-                msgList.appendChild(msgDiv);
-            });
-        }
-
-        // --- Cooldown Logic ---
-        let cooldownTimer = null;
-        const COOLDOWN_MS = 90000; // 90 seconds
-
-        function checkCooldown() {
-            const lastPost = localStorage.getItem('envleaf_last_post');
-            if (!lastPost) return;
-
-            const timePassed = Date.now() - parseInt(lastPost);
-            if (timePassed < COOLDOWN_MS) {
-                startCooldown(COOLDOWN_MS - timePassed);
-            }
-        }
-
-        function startCooldown(remainingMs) {
-            if (cooldownTimer) clearInterval(cooldownTimer);
-            
-            submitBtn.disabled = true;
-            
-            const updateText = () => {
-                const seconds = Math.ceil(remainingMs / 1000);
-                submitBtn.innerText = `[please wait ${seconds}s]`;
-            };
-            
-            updateText();
-
-            cooldownTimer = setInterval(() => {
-                remainingMs -= 1000;
-                if (remainingMs <= 0) {
-                    clearInterval(cooldownTimer);
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = '[post]';
-                } else {
-                    updateText();
-                }
-            }, 1000);
-        }
-
-        msgForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            if (submitBtn.disabled) return;
-            
-            const name = msgName.value.trim() || 'anon';
-            const text = msgContent.value.trim();
-
-            if (!text) return;
-
-            // Temp visual while posting
-            submitBtn.innerText = '[...]';
-            submitBtn.disabled = true;
-
-            const { error } = await supabaseClient
-                .from('guestbook')
-                .insert([{ name: name, message: text }]);
-
-            if (!error) {
-                // Record success and kick off the real cooldown
-                localStorage.setItem('envleaf_last_post', Date.now().toString());
-                
-                msgContent.value = '';
-                msgCounter.innerText = '(0/250)';
-                loadMessages();
-                
-                startCooldown(COOLDOWN_MS);
-            } else {
-                alert("Failed to post message. Database error.");
-                submitBtn.disabled = false;
-                submitBtn.innerText = '[post]';
-            }
-        });
-
-        // Initialize board and check if user is already on cooldown
-        loadMessages();
-        checkCooldown();
-    });
+    fetchNeko();
+    document.getElementById('neko-new').onclick = (e) => { e.preventDefault(); fetchNeko(); };
 </script>
 </body>
 </html>
