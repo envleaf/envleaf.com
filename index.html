@@ -42,10 +42,6 @@
         td:first-child { width: 180px; } 
         td:first-child::before { content: "» "; color: var(--prompt-color); }
 
-        #neko-img {
-            max-width: 100%; border: 1px dashed var(--prompt-color); border-radius: 4px;
-            display: block; margin-bottom: 1em; min-height: 200px; background-color: #111;
-        }
     </style>
 </head>
 <body>
@@ -107,20 +103,6 @@
                               animation-delay: ${Math.random() * 5}s;`;
         starContainer.appendChild(star);
     }
-
-    //nekos.best
-    const nekoImg = document.getElementById('nekosbest');
-
-    function fetch() {
-        nekoImg.style.opacity = '0.5'; 
-        fetch('https://nekos.best/api/v2/neko')
-            .then(res => res.json())
-            .then(data => { nekoImg.src = data.results[0].url; nekoImg.style.opacity = '1'; })
-            .catch(() => nekoImg.alt = "failed to fetch :(");
-    }
-
-    fetch();
-    document.getElementById('neko-new').onclick = (e) => { e.preventDefault(); fetchNeko(); };
 </script>
 </body>
 </html>
