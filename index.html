@@ -62,13 +62,13 @@
 </pre>
 
         <p><strong>cat ~/about.txt</strong><br><br>
-        fur on the internet | she/they<br><br>
+        creature on the internet | they/it<br><br>
         my name is ash. i am a hobbyist linguist and tech enthusiast from the US. 
         i enjoy tinkering with linux, retro tech, foss software, gaming, and alternative culture.</p>
 
         <p><strong>ls ~/contact</strong></p>
         <table>
-            <tr><td><a href="https://matrix.to/#/@a:envleaf.com">matrix</a></td><td>@a:envleaf.com</td></tr>
+            <!--<tr><td><a href="https://matrix.to/#/@a:envleaf.com">matrix</a></td><td>@a:envleaf.com</td></tr>-->
             <tr><td><a href="https://discord.com/users/939336466016903188">discord</a></td><td>envleaf</td></tr>
             <tr><td><a href="https://signal.me/#eu/oynpi6YcWGibFUVhTIfI_J7pOE1mNdovNbnKNagzZLkitFbqoNRHcpghkJtVvlEG">signal</a></td><td>@envleaf.01</td></tr>
             <tr><td><a href="contact.html">more_opts</a></td><td>other contact methods</td></tr>
@@ -80,10 +80,10 @@
             <tr><td><a href="https://steamcommunity.com/id/envleaf/">steam</a></td><td>gaming profile</td></tr>
         </table>
 
-        <p><strong>ls ~/misc</strong></p>
+       <!-- <p><strong>ls ~/misc</strong></p>
         <table>
             <tr><td><a href="public_key.asc">public_key.asc</a></td><td>download pgp key</td></tr>
-        </table>
+        </table>-->
     </div>
 
     <div class="sidebar">
@@ -91,12 +91,12 @@
             <strong>curl nekos.best</strong> 
             <a href="#" id="neko-new" style="font-size: 0.9em; margin-left: 10px;">[new]</a>
         </p>
-        <img id="neko-img" src="" alt="fetching neko...">
+        <img id="nekosbest" src="" alt="javascript error?">
     </div>
 </div>
 
 <script>
-    // --- 1. Dynamic Star Generation (Local) ---
+    // star bg
     const starContainer = document.getElementById('star-container');
     for (let i = 0; i < 75; i++) {
         let star = document.createElement('div');
@@ -108,10 +108,10 @@
         starContainer.appendChild(star);
     }
 
-    // --- 2. Nekos API Fetching (Only allowed external logic) ---
-    const nekoImg = document.getElementById('neko-img');
+    //nekos.best
+    const nekoImg = document.getElementById('nekosbest');
 
-    function fetchNeko() {
+    function fetch() {
         nekoImg.style.opacity = '0.5'; 
         fetch('https://nekos.best/api/v2/neko')
             .then(res => res.json())
@@ -119,7 +119,7 @@
             .catch(() => nekoImg.alt = "failed to fetch :(");
     }
 
-    fetchNeko();
+    fetch();
     document.getElementById('neko-new').onclick = (e) => { e.preventDefault(); fetchNeko(); };
 </script>
 </body>
