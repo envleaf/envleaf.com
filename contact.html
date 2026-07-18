@@ -6,7 +6,7 @@
     <meta name="author" content="envleaf">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
-    
+
     <style>
         :root { --bg-color: #050505; --text-color: #d4d4d4; --prompt-color: #888888; }
 
@@ -22,9 +22,9 @@
             z-index: -1; animation: twinkle linear infinite;
         }
 
-        @keyframes twinkle { 
-            0%, 100% { opacity: 0.1; } 
-            50% { opacity: 0.8; box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.4); } 
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.8; box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.4); }
         }
 
         .container { position: relative; z-index: 1; }
@@ -47,18 +47,12 @@
 <div id="star-container"></div>
 
 <div class="container">
-    <h1>cat ~/contact_me.txt</h1>
     <p>i have a lot of different messaging services. i may not check these very often, but you are free to use them instead.</p>
     <p>this page shows methods from the previous page.</p>
-
-    <p><strong>ls -a ~/contact</strong></p>
     <table>
         <tr><td><a href="https://discord.com/users/939336466016903188">discord</a></td><td>envleaf</td></tr>
-        <tr><td><a href="https://stoat.chat/qr?v2Zmb3JtYXRqcnFyJHVzZXIkMGZhdmF0YXJ4KldTb3lfeGFRWFpCSHVMdzg0eTl0ZTI1SXYzWkhiYlpiZEctNU14eVRCQ2tkaXNwbGF5TmFtZXgaMDFKRFpSREQxWVo4NEhBOEVTVDJFNUdWWFRodXNlcm5hbWVnZW52bGVhZm1kaXNjcmltaW5hdG9yZDA5NjZiaWR4GjAxSjFUUEZBNUtaOTVXRVhTVDJDU0c3Q0Uw/w==">stoat</a></td><td>envleaf#0966</td></tr>
-        <tr><td><a href="https://matrix.to/#/@envleaf:unredacted.org">matrix</a></td><td>@envleaf:unredacted.org</td></tr>
         <tr><td><a href="https://signal.me/#eu/oynpi6YcWGibFUVhTIfI_J7pOE1mNdovNbnKNagzZLkitFbqoNRHcpghkJtVvlEG">signal</a></td><td>@envleaf.01</td></tr>
         <tr><td><a href="mailto:p@envleaf.com">e-mail</a></td><td>p@envleaf.com</td></tr>
-        <tr><td><a href="xmpp:envleaf@disroot.org">xmpp</a></td><td>envleaf@disroot.org (use OMEMO!)</td></tr>
     </table>
 
     <hr class="section-line">
@@ -70,9 +64,9 @@
     for (let i = 0; i < 75; i++) {
         let star = document.createElement('div');
         star.className = 'star';
-        star.style.cssText = `top: ${Math.random() * 100}vh; left: ${Math.random() * 100}vw; 
-                              width: ${Math.random() * 2 + 1}px; height: ${Math.random() * 2 + 1}px; 
-                              animation-duration: ${Math.random() * 4 + 2}s; 
+        star.style.cssText = `top: ${Math.random() * 100}vh; left: ${Math.random() * 100}vw;
+                              width: ${Math.random() * 2 + 1}px; height: ${Math.random() * 2 + 1}px;
+                              animation-duration: ${Math.random() * 4 + 2}s;
                               animation-delay: ${Math.random() * 5}s;`;
         starContainer.appendChild(star);
     }
