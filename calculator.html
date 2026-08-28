@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>No Interest Calculator</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #f4f4f9;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        input, button, p, select {
+            margin: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+    </style>
+    <h1>No Interest Calculator</h1>
+</head>
+<body>
+
+    <div class="input-group">
+        <input type="number" id="input" placeholder="Enter a value...">
+        <select id="correctness">
+            <option value="correct">USD</option>
+            <option value="incorrect">CAD</option>
+        </select>
+    </div>
+    
+    <button id="calculateButton">Calculate Interest</button>
+    
+    <p id="displayArea"></p>
+
+    <script>
+        const inputElement = document.getElementById('input');
+        const btnElement = document.getElementById('calculateButton');
+        const displayElement = document.getElementById('displayArea');
+        const correctnessSelect = document.getElementById('correctness');
+
+        btnElement.addEventListener('click', function() {
+            
+            let finances = parseFloat(inputElement.value);
+
+            if (isNaN(finances)) {
+                displayElement.textContent = "You did not enter a valid number!";
+                return; 
+            }
+
+            let chosenCurrency = correctnessSelect.value === 'correct' ? 'USD' : 'CAD';
+
+            let formatter = new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            let formattedAmount = "$ " + formatter.format(finances) + " " + chosenCurrency;
+            
+            displayElement.textContent = "Calculated amount after 0% interest: " + formattedAmount;
+            
+        });
+    </script>
+
+</body>
+</html>
