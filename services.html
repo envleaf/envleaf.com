@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>envleaf's page</title>
+    <meta name="author" content="envleaf">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root { --bg-color: #050505; --text-color: #d4d4d4; --prompt-color: #888888; }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-color);
+            font-family: monospace;
+            line-height: 1.6; margin: 0; padding: 40px 20px; overflow-x: hidden;
+        }
+
+        .star {
+            position: fixed; background-color: #ffffff; border-radius: 50%;
+            z-index: -1; animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.8; } }
+
+        .container {
+            display: flex; gap: 50px; max-width: 900px; margin: 0 auto;
+            position: relative; z-index: 1;
+        }
+
+        .main-content { flex: 2; }
+        .sidebar { flex: 1; min-width: 250px; }
+
+        @media (max-width: 768px) { .container { flex-direction: column; } }
+
+        pre.banner { font-weight: bold; margin-bottom: 2em; overflow-x: auto; color: #ffffff; }
+
+        a { color: #ffffff; text-decoration: underline dashed; text-underline-offset: 4px; transition: all 0.2s ease; }
+        a:hover { text-decoration-style: solid; }
+
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; table-layout: fixed; }
+        td { padding: 4px 0; vertical-align: top; word-wrap: break-word; }
+        td:first-child { width: 180px; }
+        td:first-child::before { content: "» "; color: var(--prompt-color); }
+
+    </style>
+</head>
+<body>
+
+<div id="star-container"></div>
+<div class="container">
+    <div class="main-content">
+        <h3>envleaf's webservices</h3>
+        below are some webservices i host<br><br>
+        most of these are private -- if you want to use them, feel free to contact me<br><br>
+        check uptime kuma for health status (or status.envleaf.com)</p>
+        <table>
+            <tr><td><a href="https://status.envleaf.com/status">uptime kuma</a></td><td>service status</td></tr>
+            <tr><td><a href="https://gitea.envleaf.com">gitea</a></td><td>gitea instance</td></tr>
+            <tr><td>wireguard</a></td><td>vpn</td></tr>
+            <tr><td><a href="https://vault.envleaf.com">vaultwarden</a></td><td>selfhosted password manager</td></tr>
+            <tr><td><a href="https://inv.envleaf.com">invidious</a></td><td>privacy-respecting youtube frontend</td></tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    // star bg
+    const starContainer = document.getElementById('star-container');
+    for (let i = 0; i < 75; i++) {
+        let star = document.createElement('div');
+        star.className = 'star';
+        star.style.cssText = `top: ${Math.random() * 100}vh; left: ${Math.random() * 100}vw;
+                              width: ${Math.random() * 2 + 1}px; height: ${Math.random() * 2 + 1}px;
+                              animation-duration: ${Math.random() * 4 + 2}s;
+                              animation-delay: ${Math.random() * 5}s;`;
+        starContainer.appendChild(star);
+    }
+</script>
+</body>
+</html>
